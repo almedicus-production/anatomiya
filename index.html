@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Anatomiya Yordamchi — Og'zaki Imtihon Platformasi | Almedicus</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=2.2">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300f2fe' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'></circle><path d='m4.93 4.93 4.24 4.24M14.83 14.83l4.24 4.24M14.83 9.17l4.24-4.24M4.93 19.07l4.24-4.24'/></svg>">
+</head>
+<body>
+
+  <!-- TOP APP BAR -->
+  <header class="exam-header">
+    <div class="brand-box">
+      <div class="brand-icon">
+        <svg class="svg-icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="5" r="3"></circle>
+          <line x1="12" y1="8" x2="12" y2="15"></line>
+          <line x1="5" y1="11" x2="19" y2="11"></line>
+          <line x1="12" y1="15" x2="7" y2="21"></line>
+          <line x1="12" y1="15" x2="17" y2="21"></line>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Anatomiya Yordamchi</div>
+        <div class="brand-sub">2-KURS OG'ZAKI IMTIHON (50 BILET)</div>
+      </div>
+    </div>
+    <div class="header-badge">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+      <span>250 Savol</span>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="container">
+
+    <!-- VIEW 1: RANDOM TICKET (SIMULATOR) -->
+    <section id="viewRandom">
+      <div id="randomTicketContent">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: ALL 50 TICKETS -->
+    <section id="viewAll" style="display:none;">
+      <div style="margin-bottom:1rem;">
+        <h3 style="font-size:1.3rem; font-weight:900; color:#fff; margin-bottom:0.35rem;">Barcha 50 ta Biletlar Ro'yxati</h3>
+        <p style="font-size:0.92rem; color:var(--text-muted); margin:0;">Kerakli bilet raqamini tanlang va savollarini o'qing:</p>
+      </div>
+
+      <div class="tickets-grid" id="ticketPillsGrid">
+        <!-- 50 pills rendered by JS -->
+      </div>
+
+      <div id="selectedTicketView" style="margin-top:1.75rem;">
+        <!-- Selected ticket content rendered by JS -->
+      </div>
+    </section>
+
+    <!-- VIEW 3: SEARCH & TOPICS -->
+    <section id="viewSearch" style="display:none;">
+      <div class="search-wrapper">
+        <span class="search-icon-pos">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </span>
+        <input type="text" class="search-input" id="searchInput" placeholder="Termin, suyak yoki a'zo nomini yozing (peshona, aorta, vagus, diafragma)...">
+      </div>
+
+      <div class="nav-pills">
+        <button class="cat-filter-btn active" data-cat="all">Barchasi</button>
+        <button class="cat-filter-btn" data-cat="Osteologiya">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 10c.7-.7 1.6-1 2.5-.7 1.3.4 1.8 1.9 1 2.9-.6.7-.6 1.7 0 2.4.8 1 .3 2.5-1 2.9-.9.3-1.8 0-2.5-.7l-7.3-7.3c-.7-.7-1-1.6-.7-2.5.4-1.3 1.9-1.8 2.9-1 .7.6 1.7.6 2.4 0 1-.8 2.5-.3 2.9 1 .3.9 0 1.8-.7 2.5z"/></svg>
+          Suyaklar
+        </button>
+        <button class="cat-filter-btn" data-cat="Miologiya">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 18h8a6 6 0 0 0 0-12H6a6 6 0 0 0 0 12z"/><path d="M6 9h8"/><path d="M6 15h8"/></svg>
+          Mushaklar
+        </button>
+        <button class="cat-filter-btn" data-cat="Splanxnologiya">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a5 5 0 0 0-5 5v5a5 5 0 0 0 10 0V7a5 5 0 0 0-5-5z"/><path d="M7 12a5 5 0 0 0-5 5v1a4 4 0 0 0 4 4h12a4 4 0 0 0 4-4v-1a5 5 0 0 0-5-5"/></svg>
+          Ichki a'zolar
+        </button>
+        <button class="cat-filter-btn" data-cat="Angiologiya">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          Qon tomirlar
+        </button>
+        <button class="cat-filter-btn" data-cat="Nevrologiya">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-5.04z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-5.04z"/></svg>
+          Nerv tizimi
+        </button>
+      </div>
+
+      <div id="searchResultsBox">
+        <!-- Search results rendered by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FIXED BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-bar">
+    <button class="bottom-tab active" data-view="random">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+      <span>Bilet Olish</span>
+    </button>
+    <button class="bottom-tab" data-view="all">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+      <span>50 Bilet</span>
+    </button>
+    <button class="bottom-tab" data-view="search">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <span>Qidiruv</span>
+    </button>
+  </nav>
+
+  <!-- PRO MEDICAL HIGH-RES ZOOM VIEWER -->
+  <div id="imageModal" class="image-modal-overlay">
+    <!-- Top toolbar -->
+    <div class="modal-top-bar">
+      <div class="modal-title-box">
+        <span class="modal-badge">📖 A.G'. Ahmedov darsligi</span>
+        <span id="modalImgTitle" class="modal-title-text">Anatomik Rasm</span>
+      </div>
+      <div class="modal-actions">
+        <div class="view-mode-tabs">
+          <button class="view-mode-tab active" id="tabPdfMode">📖 Asl Darslik (PDF HD)</button>
+          <button class="view-mode-tab" id="tabImageMode">🖼️ Rasm (Zoom)</button>
+        </div>
+        <button class="modal-tool-btn" id="legendToggleBtn" title="Ko'rsatkichlar ro'yxatini ochish" style="color:var(--primary); gap:0.4rem; padding:0.45rem 0.85rem;">
+          📋 <span>Ko'rsatkichlar</span>
+        </button>
+        <a id="modalNewTabLink" href="" target="_blank" class="modal-tool-btn" title="Yangi oynada to'liq ochish" style="text-decoration:none; color:#00f2fe; gap:0.35rem; display:inline-flex;">
+          <span>↗️ Yangi oynada</span>
+        </a>
+        <div id="imageZoomControls" style="display:none; align-items:center; gap:0.35rem;">
+          <button class="modal-tool-btn" id="zoomOutBtn" title="Kichraytirish (Zoom Out)">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+          </button>
+          <span id="zoomPercentBadge" class="zoom-badge">100%</span>
+          <button class="modal-tool-btn" id="zoomInBtn" title="Kattalashtirish (Zoom In)">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+          </button>
+          <button class="modal-tool-btn" id="zoomResetBtn" title="Asl 1:1 o'lcham (100% Native)">1:1</button>
+          <button class="modal-tool-btn" id="zoom2xBtn" title="2x Ultra Zoom (200%)">2x</button>
+          <button class="modal-tool-btn" id="zoomFitBtn" title="Ekranga moslash">Fit</button>
+        </div>
+        <button class="modal-tool-btn modal-close-btn" id="modalCloseBtn" title="Yopish (Esc)">&times;</button>
+      </div>
+    </div>
+
+    <!-- View 1: Native PDF HD Viewer (100% Vector Crisp) -->
+    <div class="modal-pdf-container" id="modalPdfContainer">
+      <iframe id="modalPdfFrame" class="modal-pdf-frame" src=""></iframe>
+    </div>
+
+    <!-- View 2: Canvas Container with Drag & Zoom -->
+    <div class="modal-viewport" id="modalViewport" style="display:none;">
+      <div class="modal-canvas" id="modalCanvas">
+        <img id="imageModalImg" class="image-modal-content" src="" alt="Anatomik rasm">
+      </div>
+    </div>
+
+    <!-- Modal Legend Drawer (100% Tiniq Ko'rsatkichlar Paneli) -->
+    <div class="modal-legend-drawer" id="modalLegendDrawer">
+      <div class="modal-legend-drawer-header">
+        <strong style="color:#fff; font-size:1.05rem; display:flex; align-items:center; gap:0.45rem;">
+          📋 <span>Rasmdagi Ko'rsatkichlar</span>
+        </strong>
+        <button class="modal-tool-btn" id="modalLegendCloseBtn" style="min-width:32px; height:32px; font-size:1.2rem;">&times;</button>
+      </div>
+      <div class="modal-legend-drawer-body" id="modalLegendDrawerContent">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Bottom Hint -->
+    <div class="modal-bottom-hint">
+      <span>💡 Sichqoncha g'ildiragini aylantirib yaqinlashtiring (400% gacha) yoki sichqoncha bilan ushlab suring.</span>
+    </div>
+  </div>
+
+  <script src="js/data_anatomy.js?v=2.2"></script>
+  <script src="js/app.js?v=2.2"></script>
+</body>
+</html>
