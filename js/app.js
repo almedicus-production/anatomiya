@@ -324,8 +324,6 @@ document.addEventListener('DOMContentLoaded', () => {
       header.addEventListener('click', () => {
         header.parentElement.classList.toggle('active');
       });
-        header.parentElement.classList.toggle('active');
-      });
     });
   }
 
