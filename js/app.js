@@ -4,6 +4,23 @@ document.addEventListener('DOMContentLoaded', () => {
   if (window.Telegram && window.Telegram.WebApp) {
     window.Telegram.WebApp.ready();
     window.Telegram.WebApp.expand();
+
+    // Auto-register user with bot backend
+    try {
+      const tgUser = window.Telegram.WebApp.initDataUnsafe?.user;
+      if (tgUser && tgUser.id) {
+        fetch('https://anatomiya-bot.onrender.com/api/ping_user', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: tgUser.id,
+            first_name: tgUser.first_name || '',
+            last_name: tgUser.last_name || '',
+            username: tgUser.username || ''
+          })
+        }).catch(() => {});
+      }
+    } catch (e) {}
   }
 
   const data = window.ANATOMY_DATA || { tickets: [] };
