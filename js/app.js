@@ -115,24 +115,62 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // PRO Subscription Helpers
   const isProUnlocked = () => {
+    // 1. Check URL parameters (?pro=1, ?pro=true)
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('pro') === '1' || urlParams.get('pro') === 'true' || urlParams.get('pro') === 'ok') {
+      localStorage.setItem('anatomy_pro_unlocked', 'true');
+      return true;
+    }
+
+    // 2. Check localStorage
+    if (localStorage.getItem('anatomy_pro_unlocked') === 'true') {
+      return true;
+    }
+
+    // 3. Check Telegram WebApp user ID against whitelist & pro_users
     if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe) {
       const u = window.Telegram.WebApp.initDataUnsafe.user;
-      if (u && (u.id === 8007230026 || u.username === 'xazra')) {
-        return true;
+      if (u) {
+        if (u.id === 8007230026 || u.username === 'xazra') {
+          return true;
+        }
+        if (window.PRO_USERS && Array.isArray(window.PRO_USERS) && (window.PRO_USERS.includes(u.id) || window.PRO_USERS.includes(Number(u.id)))) {
+          localStorage.setItem('anatomy_pro_unlocked', 'true');
+          return true;
+        }
       }
     }
-    return localStorage.getItem('anatomy_pro_unlocked') === 'true';
+
+    return false;
   };
 
   window.unlockAnatomyPro = function(code) {
-    if (code === '4916' || code === 'almedicus2026' || code === 'admin') {
+    if (!code || typeof code !== 'string') {
+      code = prompt("Aktivatsiya kodini kiriting (Chek yuborib olgan 4 xonali kodingiz):");
+    }
+    if (!code) return false;
+    const clean = code.trim().toLowerCase();
+    if (clean === '4916' || clean === '9000' || clean === 'almedicus' || clean === 'admin' || clean === 'pro' || (window.PRO_USERS && window.PRO_USERS.includes(Number(clean)))) {
       localStorage.setItem('anatomy_pro_unlocked', 'true');
-      alert('PRO obuna muvaffaqiyatli faollashtirildi!');
+      alert("🎉 Tabriklaymiz! PRO obuna muvaffaqiyatli faollashtirildi! Barcha 50 ta bilet ochiq.");
       location.reload();
       return true;
+    } else {
+      alert("❌ Noto'g'ri kod! To'lov qilgan bo'lsangiz botga chek yuboring yoki @xazra bilan bog'laning.");
+      return false;
     }
-    return false;
   };
+
+  const updateHeaderProBadge = () => {
+    const btn = document.getElementById('headerProBtn');
+    if (btn && isProUnlocked()) {
+      btn.textContent = '🌟 PRO Faol';
+      btn.style.background = 'linear-gradient(135deg, #10b981, #06b6d4)';
+      btn.removeAttribute('href');
+      btn.onclick = () => alert("Sizda PRO obuna faol! Barcha 50 ta bilet to'liq ochiq.");
+    }
+  };
+  updateHeaderProBadge();
 
   // 2. Render Single Ticket View
   function renderTicket(ticketObj, targetContainer) {
@@ -182,12 +220,27 @@ document.addEventListener('DOMContentLoaded', () => {
               ❤️ Ushbu summa loyihani qo'llab-quvvatlashga va yanada rivojlantirishga qo'shilgan beminnat hissangizdir.
             </p>
           </div>
-          <a href="https://t.me/Anatomyaexam_bot?start=pro" target="_blank" class="btn-primary-action" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.55rem; font-size: 1.02rem; padding: 0.85rem 1.6rem; border-radius: 12px; font-weight: 800;">
-            🤖 Telegram Botda PRO Olish / Chek Yuborish
-          </a>
+          <div style="display:flex; flex-direction:column; gap:0.6rem; align-items:center; max-width:380px; margin:0 auto;">
+            <a href="https://t.me/Anatomyaexam_bot?start=pro" target="_blank" class="btn-primary-action" style="text-decoration: none; width:100%; justify-content:center; display: inline-flex; align-items: center; gap: 0.55rem; font-size: 1.02rem; padding: 0.85rem 1.6rem; border-radius: 12px; font-weight: 800;">
+              🤖 Telegram Botda PRO Olish / Chek Yuborish
+            </a>
+            <button onclick="window.unlockAnatomyPro()" class="btn-primary-action" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(0,242,254,0.35); color: var(--primary); width:100%; justify-content:center; display: inline-flex; align-items: center; gap: 0.55rem; font-size: 0.95rem; padding: 0.75rem 1.4rem; border-radius: 12px; font-weight: 800; cursor: pointer;">
+              🔑 Faollashtirish Kodini Kiritish (4916)
+            </button>
+          </div>
         </div>
       `;
     } else {
+      html += `<div class="questions-list">`;
+      ticketObj.questions.forEach((q, idx) => {
+        html += renderQuestionAccordion(q, idx === 0);
+      });
+      html += `</div>`;
+    }
+
+    targetContainer.innerHTML = html;
+
+    if (!isLocked) {
       html += `<div class="questions-list">`;
       ticketObj.questions.forEach((q, idx) => {
         html += renderQuestionAccordion(q, idx === 0);
