@@ -113,16 +113,39 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
+  // PRO Subscription Helpers
+  const isProUnlocked = () => {
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe) {
+      const u = window.Telegram.WebApp.initDataUnsafe.user;
+      if (u && (u.id === 8007230026 || u.username === 'xazra')) {
+        return true;
+      }
+    }
+    return localStorage.getItem('anatomy_pro_unlocked') === 'true';
+  };
+
+  window.unlockAnatomyPro = function(code) {
+    if (code === '4916' || code === 'almedicus2026' || code === 'admin') {
+      localStorage.setItem('anatomy_pro_unlocked', 'true');
+      alert('PRO obuna muvaffaqiyatli faollashtirildi!');
+      location.reload();
+      return true;
+    }
+    return false;
+  };
+
   // 2. Render Single Ticket View
   function renderTicket(ticketObj, targetContainer) {
     if (!ticketObj) return;
+
+    const isLocked = ticketObj.ticket > 7 && !isProUnlocked();
 
     let html = `
       <div class="ticket-hero">
         <div class="ticket-hero-header">
           <div class="ticket-number-badge">
             <span style="color:var(--primary); display:inline-flex;">${SVG_ICONS['Ticket']}</span>
-            <span><span class="ticket-num-highlight">${ticketObj.ticket}-Bilet</span></span>
+            <span><span class="ticket-num-highlight">${ticketObj.ticket}-Bilet ${isLocked ? '🔒' : ''}</span></span>
           </div>
           <button class="btn-primary-action" id="randomizeBtn">
             ${SVG_ICONS['Shuffle']}
@@ -130,27 +153,58 @@ document.addEventListener('DOMContentLoaded', () => {
           </button>
         </div>
         <p class="ticket-intro-desc">
-          Odam anatomiyasining 5 ta asosiy bo'limi (Osteologiya, Miologiya, Splanxnologiya, Angiologiya, Nevrologiya) bo'yicha imtihon savollari. Savol ustiga bosib to'liq javobini o'qing:
+          Odam anatomiyasining 5 ta asosiy bo'limi (Osteologiya, Miologiya, Splanxnologiya, Angiologiya, Nevrologiya) bo'yicha imtihon savollari. ${isLocked ? '' : "Savol ustiga bosib to'liq javobini o'qing:"}
         </p>
       </div>
-      <div class="questions-list">
     `;
 
-    ticketObj.questions.forEach((q, idx) => {
-      // First question open by default
-      html += renderQuestionAccordion(q, idx === 0);
-    });
+    if (isLocked) {
+      html += `
+        <div class="pro-banner-card" style="background: linear-gradient(135deg, rgba(14,22,40,0.96) 0%, rgba(20,30,55,0.96) 100%); border: 1px solid rgba(0,242,254,0.3); border-radius: 20px; padding: 2rem 1.25rem; text-align: center; margin-top: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,0.4);">
+          <div style="font-size: 2.8rem; margin-bottom: 0.6rem;">🔒</div>
+          <h3 style="color: #fff; font-size: 1.35rem; font-weight: 900; margin-bottom: 0.5rem;">
+            ${ticketObj.ticket}-Bilet PRO Obunada Mavjud
+          </h3>
+          <p style="color: var(--text-muted); font-size: 0.95rem; max-width: 520px; margin: 0 auto 1.25rem; line-height: 1.6;">
+            1–7-biletlar barcha talabalar uchun bepul ochiq. 8-dan 50-gacha bo'lgan barcha imtihon biletlari, to'liq rasmiy javoblar va A.G'. Ahmedov darsligi sahifalarini ochish uchun PRO obunani faollashtiring.
+          </p>
+          <div style="background: #090e1a; border: 1px solid rgba(0,242,254,0.35); border-radius: 14px; padding: 1.25rem; max-width: 440px; margin: 0 auto 1.4rem; text-align: left;">
+            <div style="color: var(--primary); font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.35rem;">
+              💳 To'lov Ma'lumotlari:
+            </div>
+            <div style="color: #fff; font-size: 1.2rem; font-family: monospace; font-weight: 900; letter-spacing: 1.2px; margin-bottom: 0.45rem; user-select: all;">
+              4916 9903 3339 1214
+            </div>
+            <div style="color: var(--accent-amber); font-weight: 800; font-size: 1rem;">
+              💰 Narxi: 9 000 so'm (1 martalik to'lov)
+            </div>
+            <p style="color: #94a3b8; font-size: 0.82rem; margin-top: 0.65rem; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 0.55rem; line-height: 1.5;">
+              ❤️ Ushbu summa loyihani qo'llab-quvvatlashga va yanada rivojlantirishga qo'shilgan beminnat hissangizdir.
+            </p>
+          </div>
+          <a href="https://t.me/Anatomyaexam_bot?start=pro" target="_blank" class="btn-primary-action" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.55rem; font-size: 1.02rem; padding: 0.85rem 1.6rem; border-radius: 12px; font-weight: 800;">
+            🤖 Telegram Botda PRO Olish / Chek Yuborish
+          </a>
+        </div>
+      `;
+    } else {
+      html += `<div class="questions-list">`;
+      ticketObj.questions.forEach((q, idx) => {
+        html += renderQuestionAccordion(q, idx === 0);
+      });
+      html += `</div>`;
+    }
 
-    html += `</div>`;
     targetContainer.innerHTML = html;
 
-    // Attach click handlers to accordion items
-    targetContainer.querySelectorAll('.question-header').forEach(header => {
-      header.addEventListener('click', () => {
-        const item = header.parentElement;
-        item.classList.toggle('active');
+    if (!isLocked) {
+      targetContainer.querySelectorAll('.question-header').forEach(header => {
+        header.addEventListener('click', () => {
+          const item = header.parentElement;
+          item.classList.toggle('active');
+        });
       });
-    });
+    }
 
     // Attach randomize button
     const randBtn = targetContainer.querySelector('#randomizeBtn');
@@ -161,19 +215,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 3. Get Random Ticket
   function getRandomTicket() {
-    const randIdx = Math.floor(Math.random() * tickets.length);
-    currentTicketNum = tickets[randIdx].ticket;
-    renderTicket(tickets[randIdx], randomTicketBox);
+    let pool = tickets;
+    if (!isProUnlocked()) {
+      pool = tickets.filter(t => t.ticket <= 7);
+    }
+    if (!pool.length) pool = tickets;
+    const randIdx = Math.floor(Math.random() * pool.length);
+    currentTicketNum = pool[randIdx].ticket;
+    renderTicket(pool[randIdx], randomTicketBox);
   }
 
   // 4. Render All 50 Ticket Pills
   function renderAllTicketsGrid() {
     ticketPillsGrid.innerHTML = '';
+    const unlocked = isProUnlocked();
     tickets.forEach(t => {
+      const isLocked = t.ticket > 7 && !unlocked;
       const cell = document.createElement('div');
-      cell.className = `ticket-cell ${t.ticket === currentTicketNum ? 'active' : ''}`;
-      cell.textContent = `${t.ticket}`;
-      cell.title = `${t.ticket}-bilet`;
+      cell.className = `ticket-cell ${t.ticket === currentTicketNum ? 'active' : ''} ${isLocked ? 'ticket-cell-locked' : ''}`;
+      cell.textContent = isLocked ? `🔒 ${t.ticket}` : `${t.ticket}`;
+      cell.title = isLocked ? `${t.ticket}-bilet (PRO)` : `${t.ticket}-bilet`;
       cell.addEventListener('click', () => {
         document.querySelectorAll('.ticket-cell').forEach(c => c.classList.remove('active'));
         cell.classList.add('active');
@@ -223,19 +284,46 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let html = `<div style="color:var(--primary); font-weight:900; font-size:1.1rem; margin-bottom:1.25rem;">Topilgan natijalar: ${matches.length} ta savol</div>`;
+    const unlocked = isProUnlocked();
     matches.forEach((m, idx) => {
-      html += `
-        <div style="font-size:0.85rem; color:var(--primary); margin-top:1rem; margin-bottom:0.35rem; font-weight:800; text-transform:uppercase;">
-          🏛️ ${m.ticket}-BILET SAVOLI:
-        </div>
-      `;
-      html += renderQuestionAccordion(m.q, idx === 0);
+      if (m.ticket > 7 && !unlocked) {
+        html += `
+          <div style="font-size:0.85rem; color:var(--primary); margin-top:1rem; margin-bottom:0.35rem; font-weight:800; text-transform:uppercase;">
+            🏛️ ${m.ticket}-BILET SAVOLI:
+          </div>
+          <div class="question-item" style="border-left: 3px solid var(--accent-amber);">
+            <div class="question-header">
+              <span class="q-badge q-badge-osteo">
+                <span>${m.q.q_num}-savol • ${m.q.category}</span>
+              </span>
+              <div class="question-title">${m.q.question}</div>
+            </div>
+            <div class="question-body active" style="padding:1rem; text-align:center;">
+              <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:0.85rem;">
+                🔒 Ushbu savolning to'liq javobi va darslik rasmi ${m.ticket}-biletda bo'lib, PRO obuna orqali ochiladi.
+              </p>
+              <a href="https://t.me/Anatomyaexam_bot?start=pro" target="_blank" class="btn-primary-action" style="text-decoration:none; display:inline-flex; align-items:center; gap:0.4rem; font-size:0.88rem; padding:0.5rem 1rem;">
+                ⭐ PRO Obuna Olish (9 000 so'm)
+              </a>
+            </div>
+          </div>
+        `;
+      } else {
+        html += `
+          <div style="font-size:0.85rem; color:var(--primary); margin-top:1rem; margin-bottom:0.35rem; font-weight:800; text-transform:uppercase;">
+            🏛️ ${m.ticket}-BILET SAVOLI:
+          </div>
+        `;
+        html += renderQuestionAccordion(m.q, idx === 0);
+      }
     });
 
     searchResultsBox.innerHTML = html;
 
     searchResultsBox.querySelectorAll('.question-header').forEach(header => {
       header.addEventListener('click', () => {
+        header.parentElement.classList.toggle('active');
+      });
         header.parentElement.classList.toggle('active');
       });
     });
