@@ -29,11 +29,13 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentTab = 'random';
   let currentTicketNum = 1;
   let activeCategoryFilter = 'all';
+  let serverFreeMode = new URLSearchParams(window.location.search).get('free') === '1';
 
   // DOM Elements
   const containerRandom = document.getElementById('viewRandom');
   const containerAll = document.getElementById('viewAll');
   const containerSearch = document.getElementById('viewSearch');
+  const containerContact = document.getElementById('viewContact');
   const randomTicketBox = document.getElementById('randomTicketContent');
   const ticketPillsGrid = document.getElementById('ticketPillsGrid');
   const searchResultsBox = document.getElementById('searchResultsBox');
@@ -82,29 +84,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let figureHTML = '';
     if (q.figure) {
-      const pdfUrl = q.pdf_url || `pdf/ahmedov_${q.volume || 1}.pdf#page=${q.pdf_page || 104}&view=FitH`;
       figureHTML = `
         <div class="anatomy-figure-box">
           <div class="anatomy-figure-header">
-            <span style="display:flex; align-items:center; gap:0.5rem; font-weight:800;">📖 A.G'. Ahmedov darsligi</span>
+            <span style="display:flex; align-items:center; gap:0.5rem; font-weight:800;">🖼️ Anatomik Chizma / Rasm</span>
             <div style="display:flex; align-items:center; gap:0.45rem;">
-              <button class="figure-pdf-btn" onclick="event.stopPropagation(); window.openPdfModal('${pdfUrl}', '${q.question.replace(/'/g, "\\'")}', '${q.id}', '${q.figure}')">
-                📖 Asl Darslik Sahifasi (PDF HD)
-              </button>
               <button class="figure-zoom-btn" onclick="event.stopPropagation(); window.openImageModal('${q.figure}', '${q.question.replace(/'/g, "\\'")}', '${q.id}')">
-                🔍 Zoom
+                🔍 Zoom (Kattalashtirish)
               </button>
-              <a href="${pdfUrl}" target="_blank" class="figure-link-btn" title="Yangi oynada to'liq ochish" onclick="event.stopPropagation();">
-                ↗️
-              </a>
             </div>
           </div>
-          <div class="anatomy-figure-img-wrap" onclick="window.openPdfModal('${pdfUrl}', '${q.question.replace(/'/g, "\\'")}', '${q.id}', '${q.figure}')">
+          <div class="anatomy-figure-img-wrap" onclick="window.openImageModal('${q.figure}', '${q.question.replace(/'/g, "\\'")}', '${q.id}')">
             <img src="${q.figure}" alt="${q.question}" class="anatomy-figure-img" loading="lazy">
           </div>
           <div class="anatomy-figure-caption">
-            <strong>Anatomik tuzilma:</strong> ${q.question} — A.G'. Ahmedov darsligi (${q.volume || 1}-jild, ${q.pdf_page || 104}-bet).<br>
-            <span style="font-size:0.86rem; color:var(--primary); font-weight:700;">💡 Rasm ustiga yoki «📖 Asl Darslik Sahifasi (PDF HD)» tugmasiga bosing — kitob sahifasi 100% vektor tiniqlikda ochiladi.</span>
+            <strong>Anatomik tuzilma:</strong> ${q.question}<br>
+            <span style="font-size:0.86rem; color:var(--primary); font-weight:700;">💡 Rasm ustiga yoki «🔍 Zoom» tugmasiga bosing — anatomik tasvirni kattalashtirib va ko'rsatkichlari bilan ko'rishingiz mumkin.</span>
           </div>
         </div>
       `;
@@ -130,10 +125,18 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
-  // PRO Subscription Helpers
+  // PRO & Free Mode Helpers
   const isProUnlocked = () => {
+    if (serverFreeMode) {
+      return true;
+    }
+
     // 1. Check URL parameters (?pro=1, ?pro=true)
     const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('free') === '1') {
+      serverFreeMode = true;
+      return true;
+    }
     if (urlParams.get('pro') === '1' || urlParams.get('pro') === 'true' || urlParams.get('pro') === 'ok') {
       localStorage.setItem('anatomy_pro_unlocked', 'true');
       return true;
@@ -161,6 +164,30 @@ document.addEventListener('DOMContentLoaded', () => {
     return false;
   };
 
+  window.copyDonateCard = function() {
+    const card = '4916990333391214';
+    const btn = document.getElementById('copyDonateCardBtn');
+    const onCopied = () => {
+      if (btn) {
+        const orig = btn.innerHTML;
+        btn.innerHTML = '✅ Karta raqami nusxalandi!';
+        setTimeout(() => { btn.innerHTML = orig; }, 2200);
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(card).then(onCopied).catch(() => {
+        prompt('Karta raqamini nusxalang:', card);
+      });
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = card;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); onCopied(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  };
+
   window.unlockAnatomyPro = function(code) {
     if (!code || typeof code !== 'string') {
       code = prompt("Aktivatsiya kodini kiriting (Chek yuborib olgan 4 xonali kodingiz):");
@@ -173,18 +200,25 @@ document.addEventListener('DOMContentLoaded', () => {
       location.reload();
       return true;
     } else {
-      alert("❌ Noto'g'ri kod! To'lov qilgan bo'lsangiz botga chek yuboring yoki @xazra bilan bog'laning.");
+      alert("❌ Noto'g'ri kod! To'lov qilgan bo'lsangiz botga chek yuboring yoki @Almedicus bilan bog'laning.");
       return false;
     }
   };
 
   const updateHeaderProBadge = () => {
     const btn = document.getElementById('headerProBtn');
-    if (btn && isProUnlocked()) {
-      btn.textContent = '🌟 PRO Faol';
-      btn.style.background = 'linear-gradient(135deg, #10b981, #06b6d4)';
+    if (!btn) return;
+    if (serverFreeMode || isProUnlocked()) {
+      btn.textContent = serverFreeMode ? '💝 Donat' : '🌟 PRO • Donat';
+      btn.style.background = serverFreeMode
+        ? 'linear-gradient(135deg, #f59e0b, #f43f5e)'
+        : 'linear-gradient(135deg, #10b981, #06b6d4)';
       btn.removeAttribute('href');
-      btn.onclick = () => alert("Sizda PRO obuna faol! Barcha 50 ta bilet to'liq ochiq.");
+      btn.style.cursor = 'pointer';
+      btn.onclick = (e) => {
+        e.preventDefault();
+        switchView('contact');
+      };
     }
   };
   updateHeaderProBadge();
@@ -248,16 +282,6 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       `;
     } else {
-      html += `<div class="questions-list">`;
-      ticketObj.questions.forEach((q, idx) => {
-        html += renderQuestionAccordion(q, idx === 0);
-      });
-      html += `</div>`;
-    }
-
-    targetContainer.innerHTML = html;
-
-    if (!isLocked) {
       html += `<div class="questions-list">`;
       ticketObj.questions.forEach((q, idx) => {
         html += renderQuestionAccordion(q, idx === 0);
@@ -413,19 +437,24 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 6. Bottom Navigation Tabs
+  // 6. Bottom Navigation Tabs & View Switcher
   const bottomTabs = document.querySelectorAll('.bottom-tab');
+  function switchView(target) {
+    currentTab = target;
+    bottomTabs.forEach(t => {
+      if (t.dataset.view === target) t.classList.add('active');
+      else t.classList.remove('active');
+    });
+    if (containerRandom) containerRandom.style.display = target === 'random' ? 'block' : 'none';
+    if (containerAll) containerAll.style.display = target === 'all' ? 'block' : 'none';
+    if (containerSearch) containerSearch.style.display = target === 'search' ? 'block' : 'none';
+    if (containerContact) containerContact.style.display = target === 'contact' ? 'block' : 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   bottomTabs.forEach(tab => {
     tab.addEventListener('click', () => {
-      bottomTabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-
-      const target = tab.dataset.view;
-      containerRandom.style.display = target === 'random' ? 'block' : 'none';
-      containerAll.style.display = target === 'all' ? 'block' : 'none';
-      containerSearch.style.display = target === 'search' ? 'block' : 'none';
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      switchView(tab.dataset.view);
     });
   });
 
@@ -473,88 +502,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // PDF & Image Modal Elements
-  const tabPdfMode = document.getElementById('tabPdfMode');
-  const tabImageMode = document.getElementById('tabImageMode');
-  const modalPdfContainer = document.getElementById('modalPdfContainer');
-  const modalPdfFrame = document.getElementById('modalPdfFrame');
+  // Image Modal Elements
   const imageZoomControls = document.getElementById('imageZoomControls');
-  const modalNewTabLink = document.getElementById('modalNewTabLink');
 
-  function switchToPdfMode() {
-    if (tabPdfMode) tabPdfMode.classList.add('active');
-    if (tabImageMode) tabImageMode.classList.remove('active');
-    if (modalPdfContainer) modalPdfContainer.style.display = 'flex';
-    if (modalViewport) modalViewport.style.display = 'none';
-    if (imageZoomControls) imageZoomControls.style.display = 'none';
-  }
-
-  function switchToImageMode() {
-    if (tabImageMode) tabImageMode.classList.add('active');
-    if (tabPdfMode) tabPdfMode.classList.remove('active');
-    if (modalPdfContainer) modalPdfContainer.style.display = 'none';
+  function showImageControls() {
     if (modalViewport) modalViewport.style.display = 'flex';
     if (imageZoomControls) imageZoomControls.style.display = 'inline-flex';
     fitToViewport();
   }
 
-  if (tabPdfMode) tabPdfMode.addEventListener('click', switchToPdfMode);
-  if (tabImageMode) tabImageMode.addEventListener('click', switchToImageMode);
-
-  window.openPdfModal = function(pdfUrl, title, qId, imgSrc) {
-    if (!modal) return;
-
-    if (modalImgTitle) {
-      modalImgTitle.textContent = title || 'Anatomik Rasm (Asl Darslik HD)';
-    }
-
-    if (modalNewTabLink) {
-      modalNewTabLink.href = pdfUrl;
-    }
-
-    if (modalPdfFrame) {
-      modalPdfFrame.src = pdfUrl;
-    }
-
-    if (modalImg && imgSrc) {
-      modalImg.src = imgSrc;
-    }
-
-    // Find question and setup digital legend drawer
-    const drawer = document.getElementById('modalLegendDrawer');
-    const drawerContent = document.getElementById('modalLegendDrawerContent');
-    const toggleBtn = document.getElementById('legendToggleBtn');
-
-    let targetQ = null;
-    if (qId) {
-      for (const t of tickets) {
-        for (const q of t.questions) {
-          if (q.id === qId) {
-            targetQ = q;
-            break;
-          }
-        }
-        if (targetQ) break;
-      }
-    }
-
-    if (drawerContent && targetQ && targetQ.legend_html) {
-      drawerContent.innerHTML = targetQ.legend_html;
-      if (toggleBtn) toggleBtn.style.display = 'inline-flex';
-    } else {
-      if (toggleBtn) toggleBtn.style.display = 'none';
-      if (drawer) drawer.classList.remove('active');
-    }
-
-    switchToPdfMode();
-    modal.classList.add('active');
-    document.body.style.overflow = 'hidden';
-  };
-
   window.openImageModal = function(src, title, qId) {
     if (!modal) return;
 
     if (modalImg) {
+      modalImg.onload = () => fitToViewport();
       modalImg.src = src;
       modalImg.alt = title || 'Anatomik rasm';
     }
@@ -581,11 +542,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    if (targetQ && modalNewTabLink && targetQ.pdf_url) {
-      modalNewTabLink.href = targetQ.pdf_url;
-      if (modalPdfFrame) modalPdfFrame.src = targetQ.pdf_url;
-    }
-
     if (drawerContent && targetQ && targetQ.legend_html) {
       drawerContent.innerHTML = targetQ.legend_html;
       if (toggleBtn) toggleBtn.style.display = 'inline-flex';
@@ -594,7 +550,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (drawer) drawer.classList.remove('active');
     }
 
-    switchToImageMode();
+    showImageControls();
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
   };
@@ -604,7 +560,6 @@ document.addEventListener('DOMContentLoaded', () => {
       modal.classList.remove('active');
       const drawer = document.getElementById('modalLegendDrawer');
       if (drawer) drawer.classList.remove('active');
-      if (modalPdfFrame) modalPdfFrame.src = 'about:blank';
       document.body.style.overflow = '';
       currentZoom = 1.0;
       panX = 0;
@@ -782,4 +737,23 @@ document.addEventListener('DOMContentLoaded', () => {
   // Init default views
   getRandomTicket();
   renderAllTicketsGrid();
+
+  // Sync free_mode live from backend config
+  fetch('https://anatomiya-bot.onrender.com/api/config')
+    .then(r => r.ok ? r.json() : null)
+    .then(cfg => {
+      if (cfg && typeof cfg.free_mode === 'boolean' && cfg.free_mode !== serverFreeMode) {
+        serverFreeMode = cfg.free_mode;
+        updateHeaderProBadge();
+        const curTicket = tickets.find(t => t.ticket === currentTicketNum);
+        if (curTicket) {
+          renderTicket(curTicket, randomTicketBox);
+        }
+        renderAllTicketsGrid();
+        if (searchInput && searchInput.value.trim()) {
+          executeSearch(searchInput.value);
+        }
+      }
+    })
+    .catch(() => {});
 });
