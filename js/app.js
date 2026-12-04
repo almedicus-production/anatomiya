@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (!code) return false;
     const clean = code.trim().toLowerCase();
-    if (clean === '4916' || clean === '9000' || clean === 'almedicus' || clean === 'admin' || clean === 'pro' || (window.PRO_USERS && window.PRO_USERS.includes(Number(clean)))) {
+    if (clean === '4916' || clean === '19990' || clean === '9000' || clean === 'almedicus' || clean === 'admin' || clean === 'pro' || (window.PRO_USERS && window.PRO_USERS.includes(Number(clean)))) {
       localStorage.setItem('anatomy_pro_unlocked', 'true');
       alert("🎉 Tabriklaymiz! PRO obuna muvaffaqiyatli faollashtirildi! Barcha 50 ta bilet ochiq.");
       location.reload();
@@ -265,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
               4916 9903 3339 1214
             </div>
             <div style="color: var(--accent-amber); font-weight: 800; font-size: 1rem;">
-              💰 Narxi: 9 000 so'm (1 martalik to'lov)
+              💰 Narxi: 19 990 so'm (1 martalik to'lov)
             </div>
             <p style="color: #94a3b8; font-size: 0.82rem; margin-top: 0.65rem; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 0.55rem; line-height: 1.5;">
               ❤️ Ushbu summa loyihani qo'llab-quvvatlashga va yanada rivojlantirishga qo'shilgan beminnat hissangizdir.
@@ -397,7 +397,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 🔒 Ushbu savolning to'liq javobi va darslik rasmi ${m.ticket}-biletda bo'lib, PRO obuna orqali ochiladi.
               </p>
               <a href="https://t.me/Anatomyaexam_bot?start=pro" target="_blank" class="btn-primary-action" style="text-decoration:none; display:inline-flex; align-items:center; gap:0.4rem; font-size:0.88rem; padding:0.5rem 1rem;">
-                ⭐ PRO Obuna Olish (9 000 so'm)
+                ⭐ PRO Obuna Olish (19 990 so'm)
               </a>
             </div>
           </div>
