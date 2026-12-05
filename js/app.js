@@ -732,7 +732,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (cfg.is_pro && !isProUnlocked()) {
         localStorage.setItem('anatomy_pro_unlocked', 'true');
         needsRefresh = true;
-      } else if (cfg.is_pro === false && !cfg.free_mode && tgUid && tgUid !== 8007230026) {
+      } else if (cfg.revoked && tgUid && tgUid !== 8007230026) {
         if (localStorage.getItem('anatomy_pro_unlocked') === 'true') {
           localStorage.removeItem('anatomy_pro_unlocked');
           needsRefresh = true;
