@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   window.copyDonateCard = function() {
-    const card = '4916990333391214';
+    const card = '9860080128483288';
     const btn = document.getElementById('copyDonateCardBtn');
     const onCopied = () => {
       if (btn) {
@@ -245,7 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
               💳 To'lov Ma'lumotlari:
             </div>
             <div style="color: #fff; font-size: 1.2rem; font-family: monospace; font-weight: 900; letter-spacing: 1.2px; margin-bottom: 0.45rem; user-select: all;">
-              4916 9903 3339 1214
+              9860 0801 2848 3288
             </div>
             <div style="color: var(--accent-amber); font-weight: 800; font-size: 1rem;">
               💰 Narxi: 19 990 so'm (1 martalik to'lov)
@@ -732,6 +732,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (cfg.is_pro && !isProUnlocked()) {
         localStorage.setItem('anatomy_pro_unlocked', 'true');
         needsRefresh = true;
+      } else if (cfg.is_pro === false && !cfg.free_mode && tgUid && tgUid !== 8007230026) {
+        if (localStorage.getItem('anatomy_pro_unlocked') === 'true') {
+          localStorage.removeItem('anatomy_pro_unlocked');
+          needsRefresh = true;
+        }
       }
       if (needsRefresh) {
         updateHeaderProBadge();
