@@ -188,23 +188,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  window.unlockAnatomyPro = function(code) {
-    if (!code || typeof code !== 'string') {
-      code = prompt("Aktivatsiya kodini kiriting (Chek yuborib olgan 4 xonali kodingiz):");
-    }
-    if (!code) return false;
-    const clean = code.trim().toLowerCase();
-    if (clean === '4916' || clean === '19990' || clean === '9000' || clean === 'almedicus' || clean === 'admin' || clean === 'pro' || (window.PRO_USERS && window.PRO_USERS.includes(Number(clean)))) {
-      localStorage.setItem('anatomy_pro_unlocked', 'true');
-      alert("🎉 Tabriklaymiz! PRO obuna muvaffaqiyatli faollashtirildi! Barcha 50 ta bilet ochiq.");
-      location.reload();
-      return true;
-    } else {
-      alert("❌ Noto'g'ri kod! To'lov qilgan bo'lsangiz botga chek yuboring yoki @Almedicus bilan bog'laning.");
-      return false;
-    }
-  };
-
   const updateHeaderProBadge = () => {
     const btn = document.getElementById('headerProBtn');
     if (!btn) return;
@@ -275,9 +258,6 @@ document.addEventListener('DOMContentLoaded', () => {
             <a href="https://t.me/Anatomyaexam_bot?start=pro" target="_blank" class="btn-primary-action" style="text-decoration: none; width:100%; justify-content:center; display: inline-flex; align-items: center; gap: 0.55rem; font-size: 1.02rem; padding: 0.85rem 1.6rem; border-radius: 12px; font-weight: 800;">
               🤖 Telegram Botda PRO Olish / Chek Yuborish
             </a>
-            <button onclick="window.unlockAnatomyPro()" class="btn-primary-action" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(0,242,254,0.35); color: var(--primary); width:100%; justify-content:center; display: inline-flex; align-items: center; gap: 0.55rem; font-size: 0.95rem; padding: 0.75rem 1.4rem; border-radius: 12px; font-weight: 800; cursor: pointer;">
-              🔑 Faollashtirish Kodini Kiritish (4916)
-            </button>
           </div>
         </div>
       `;
@@ -738,12 +718,22 @@ document.addEventListener('DOMContentLoaded', () => {
   getRandomTicket();
   renderAllTicketsGrid();
 
-  // Sync free_mode live from backend config
-  fetch('https://anatomiya-bot.onrender.com/api/config')
+  // Sync free_mode and user PRO status live from backend
+  const tgUid = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || 0;
+  fetch(`https://anatomiya-bot.onrender.com/api/config?uid=${tgUid}`)
     .then(r => r.ok ? r.json() : null)
     .then(cfg => {
-      if (cfg && typeof cfg.free_mode === 'boolean' && cfg.free_mode !== serverFreeMode) {
+      if (!cfg) return;
+      let needsRefresh = false;
+      if (typeof cfg.free_mode === 'boolean' && cfg.free_mode !== serverFreeMode) {
         serverFreeMode = cfg.free_mode;
+        needsRefresh = true;
+      }
+      if (cfg.is_pro && !isProUnlocked()) {
+        localStorage.setItem('anatomy_pro_unlocked', 'true');
+        needsRefresh = true;
+      }
+      if (needsRefresh) {
         updateHeaderProBadge();
         const curTicket = tickets.find(t => t.ticket === currentTicketNum);
         if (curTicket) {
