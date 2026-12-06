@@ -10,7 +10,7 @@
   <!-- All scripts are deferred: the page paints first, then the data and the app start. -->
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
   <script defer src="js/data_anatomy.js?v=2.4"></script>
-  <script defer src="js/app.v4.js"></script>
+  <script defer src="js/app.v5.js"></script>
 </head>
 <body>
 
@@ -25,7 +25,7 @@
         <span class="pro-tag">PRO</span>
         <span class="pro-banner-text">
           <b>Barcha 50 biletni ochish</b>
-          <span>19&nbsp;990&nbsp;so'm, bir marta to'lanadi</span>
+          <span><span data-price>19&nbsp;990</span>&nbsp;so'm, bir marta to'lanadi</span>
         </span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>
       </button>
@@ -66,7 +66,7 @@
       <div class="paywall" id="paywall" hidden>
         <h2>Bu bilet PRO obunada</h2>
         <p>PRO qolgan 43 bilet javoblari va darslik sahifalarini ochadi.</p>
-        <button class="btn btn-gold" type="button" data-open-pro>PRO olish: 19&nbsp;990&nbsp;so'm</button>
+        <button class="btn btn-gold" type="button" data-open-pro>PRO olish: <span data-price>19&nbsp;990</span>&nbsp;so'm</button>
       </div>
 
       <div class="ticket-foot">
@@ -111,7 +111,7 @@
       <div class="block">
         <h2>Obuna</h2>
         <p id="planNote"></p>
-        <button class="btn btn-gold" id="planBuy" type="button" data-open-pro hidden>PRO olish: 19&nbsp;990&nbsp;so'm</button>
+        <button class="btn btn-gold" id="planBuy" type="button" data-open-pro hidden>PRO olish: <span data-price>19&nbsp;990</span>&nbsp;so'm</button>
       </div>
 
       <div class="block">
@@ -162,7 +162,7 @@
         </div>
       </div>
 
-      <p class="pro-price"><b>19&nbsp;990</b> so'm <span>bir marta to'lanadi</span></p>
+      <p class="pro-price"><b data-price>19&nbsp;990</b> so'm <span>bir marta to'lanadi</span></p>
 
       <ul class="perks">
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg>Barcha 50 bilet javoblari</li>
@@ -172,7 +172,7 @@
 
       <ol class="steps">
         <li>
-          Kartaga 19&nbsp;990&nbsp;so'm o'tkazing.
+          Kartaga <span data-price>19&nbsp;990</span>&nbsp;so'm o'tkazing.
           <div class="card-row">
             <span class="card-num" data-card>9860 0801 2848 3288</span>
             <button class="copy-btn" type="button" data-copy-card>Nusxalash</button>
