@@ -6,11 +6,11 @@
   <meta name="color-scheme" content="light dark">
   <title>Anatomiya Yordamchi — og'zaki imtihon biletlari</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2316202a'/><text x='16' y='23' font-family='Georgia,serif' font-size='20' text-anchor='middle' fill='white'>A</text></svg>">
-  <link rel="stylesheet" href="css/style.v3.css">
+  <link rel="stylesheet" href="css/style.v4.css">
   <!-- All scripts are deferred: the page paints first, then the data and the app start. -->
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
   <script defer src="js/data_anatomy.js?v=2.4"></script>
-  <script defer src="js/app.v3.js"></script>
+  <script defer src="js/app.v4.js"></script>
 </head>
 <body>
 
@@ -20,6 +20,15 @@
     <section id="viewHome">
       <h1 class="page-title">Biletlar</h1>
       <p class="lead" id="accessNote">Anatomiyadan og'zaki imtihon: 50 bilet, har birida 5 savol.</p>
+
+      <button class="pro-banner" id="proBanner" type="button" data-open-pro hidden>
+        <span class="pro-tag">PRO</span>
+        <span class="pro-banner-text">
+          <b>Barcha 50 biletni ochish</b>
+          <span>19&nbsp;990&nbsp;so'm, bir marta to'lanadi</span>
+        </span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>
+      </button>
 
       <div class="home-actions">
         <button class="btn btn-ink" id="randomBtn" type="button">Tasodifiy bilet</button>
@@ -56,18 +65,8 @@
 
       <div class="paywall" id="paywall" hidden>
         <h2>Bu bilet PRO obunada</h2>
-        <p>1–7-biletlar bepul. PRO qolgan 43 bilet javoblari va darslik sahifalarini ochadi. Narxi 19 990 so'm, bir marta to'lanadi.</p>
-        <ol class="steps">
-          <li>Kartaga 19 990 so'm o'tkazing.
-            <div class="card-row">
-              <span class="card-num">9860 0801 2848 3288</span>
-              <button class="copy-btn" type="button" data-copy-card>Nusxalash</button>
-            </div>
-          </li>
-          <li>To'lov chekini botga rasm qilib yuboring.</li>
-          <li>Tasdiqlangach, barcha biletlar shu yerda ochiladi.</li>
-        </ol>
-        <button class="btn btn-ink" type="button" data-open-bot>Botga chek yuborish</button>
+        <p>PRO qolgan 43 bilet javoblari va darslik sahifalarini ochadi.</p>
+        <button class="btn btn-gold" type="button" data-open-pro>PRO olish: 19&nbsp;990&nbsp;so'm</button>
       </div>
 
       <div class="ticket-foot">
@@ -112,18 +111,12 @@
       <div class="block">
         <h2>Obuna</h2>
         <p id="planNote"></p>
-        <div id="planBuy" hidden>
-          <div class="card-row">
-            <span class="card-num">9860 0801 2848 3288</span>
-            <button class="copy-btn" type="button" data-copy-card>Nusxalash</button>
-          </div>
-          <button class="btn btn-ink" type="button" data-open-bot>Botga chek yuborish</button>
-        </div>
+        <button class="btn btn-gold" id="planBuy" type="button" data-open-pro hidden>PRO olish: 19&nbsp;990&nbsp;so'm</button>
       </div>
 
       <div class="block">
         <h2>Aloqa</h2>
-        <p>Savol, taklif yoki javobda xato topsangiz, Telegramda yozing: @Almedicus.</p>
+        <p>Savol, taklif yoki javobda xato topsangiz, Telegramda yozing: <span data-contact>@Almedicus</span>.</p>
         <button class="btn btn-line" type="button" data-open-contact>Telegramda yozish</button>
       </div>
 
@@ -131,7 +124,7 @@
         <h2>Loyihani qo'llab-quvvatlash</h2>
         <p>Xohlasangiz, istalgan summani shu kartaga o'tkazishingiz mumkin. Bu yangi qo'llanmalar tayyorlashga yordam beradi.</p>
         <div class="card-row">
-          <span class="card-num">9860 0801 2848 3288</span>
+          <span class="card-num" data-card>9860 0801 2848 3288</span>
           <button class="copy-btn" type="button" data-copy-card>Nusxalash</button>
         </div>
       </div>
@@ -140,6 +133,7 @@
   </main>
 
   <nav class="tabs" aria-label="Asosiy bo'limlar">
+    <span class="tab-ink" id="tabInk" aria-hidden="true"></span>
     <button class="tab" type="button" data-tab="home" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
       Biletlar
@@ -153,6 +147,44 @@
       Yordam
     </button>
   </nav>
+
+  <!-- PRO purchase sheet -->
+  <div class="overlay" id="proOverlay" hidden>
+    <div class="backdrop" id="proBackdrop" data-close-pro></div>
+    <section class="pro-sheet" id="proSheet" role="dialog" aria-modal="true" aria-labelledby="proTitle">
+      <div class="pro-grab" id="proGrab">
+        <i aria-hidden="true"></i>
+        <div class="pro-head">
+          <h2 id="proTitle">PRO obuna</h2>
+          <button class="icon-btn" type="button" data-close-pro aria-label="Yopish">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <p class="pro-price"><b>19&nbsp;990</b> so'm <span>bir marta to'lanadi</span></p>
+
+      <ul class="perks">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg>Barcha 50 bilet javoblari</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg>Darslik sahifalari va rasmdagi belgilar</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg>250 savol bo'yicha to'liq qidiruv</li>
+      </ul>
+
+      <ol class="steps">
+        <li>
+          Kartaga 19&nbsp;990&nbsp;so'm o'tkazing.
+          <div class="card-row">
+            <span class="card-num" data-card>9860 0801 2848 3288</span>
+            <button class="copy-btn" type="button" data-copy-card>Nusxalash</button>
+          </div>
+        </li>
+        <li>To'lov chekini botga rasm qilib yuboring.</li>
+        <li>Tasdiqlangach, barcha biletlar shu yerda ochiladi.</li>
+      </ol>
+
+      <button class="btn btn-gold" id="proCta" type="button" data-open-bot>Botga chek yuborish</button>
+    </section>
+  </div>
 
   <!-- Full-screen textbook page viewer -->
   <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Darslik sahifasi" hidden>
