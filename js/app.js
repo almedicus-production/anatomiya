@@ -4,23 +4,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (window.Telegram && window.Telegram.WebApp) {
     window.Telegram.WebApp.ready();
     window.Telegram.WebApp.expand();
-
-    // Auto-register user with bot backend
-    try {
-      const tgUser = window.Telegram.WebApp.initDataUnsafe?.user;
-      if (tgUser && tgUser.id) {
-        fetch('https://anatomiya-bot.onrender.com/api/ping_user', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            id: tgUser.id,
-            first_name: tgUser.first_name || '',
-            last_name: tgUser.last_name || '',
-            username: tgUser.username || ''
-          })
-        }).catch(() => {});
-      }
-    } catch (e) {}
   }
 
   const data = window.ANATOMY_DATA || { tickets: [] };
@@ -29,7 +12,31 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentTab = 'random';
   let currentTicketNum = 1;
   let activeCategoryFilter = 'all';
-  let serverFreeMode = new URLSearchParams(window.location.search).get('free') === '1';
+
+  // --- Access (PRO / free mode) ---------------------------------------------------
+  // The bot backend decides who is PRO: it verifies Telegram's signature on initData,
+  // so nothing typed into the address bar (?pro=1, ?free=1) can unlock paid tickets.
+  // The last answer is cached only so the app opens without a "locked" flash.
+  const API_BASE = 'https://anatomiya-bot.onrender.com';
+  const ACCESS_CACHE_KEY = 'anatomy_access_v2';
+  const ACCESS_CACHE_MAX_AGE = 3 * 24 * 60 * 60 * 1000;
+  const tgWebApp = (window.Telegram && window.Telegram.WebApp) || null;
+  const tgInitData = (tgWebApp && tgWebApp.initData) || '';
+  const tgUserId = (tgWebApp && tgWebApp.initDataUnsafe && tgWebApp.initDataUnsafe.user && tgWebApp.initDataUnsafe.user.id) || 0;
+
+  const readAccessCache = () => {
+    try {
+      localStorage.removeItem('anatomy_pro_unlocked'); // flag written by older builds; no longer trusted
+      const cached = JSON.parse(localStorage.getItem(ACCESS_CACHE_KEY) || 'null');
+      if (cached && cached.uid === tgUserId && Date.now() - cached.ts < ACCESS_CACHE_MAX_AGE) {
+        return cached;
+      }
+    } catch (e) {}
+    return null;
+  };
+  const cachedAccess = readAccessCache();
+  let serverFreeMode = !!(cachedAccess && cachedAccess.free_mode);
+  let serverPro = !!(cachedAccess && cachedAccess.is_pro);
 
   // DOM Elements
   const containerRandom = document.getElementById('viewRandom');
@@ -126,43 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // PRO & Free Mode Helpers
-  const isProUnlocked = () => {
-    if (serverFreeMode) {
-      return true;
-    }
-
-    // 1. Check URL parameters (?pro=1, ?pro=true)
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('free') === '1') {
-      serverFreeMode = true;
-      return true;
-    }
-    if (urlParams.get('pro') === '1' || urlParams.get('pro') === 'true' || urlParams.get('pro') === 'ok') {
-      localStorage.setItem('anatomy_pro_unlocked', 'true');
-      return true;
-    }
-
-    // 2. Check localStorage
-    if (localStorage.getItem('anatomy_pro_unlocked') === 'true') {
-      return true;
-    }
-
-    // 3. Check Telegram WebApp user ID against whitelist & pro_users
-    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe) {
-      const u = window.Telegram.WebApp.initDataUnsafe.user;
-      if (u) {
-        if (u.id === 8007230026 || u.username === 'xazra') {
-          return true;
-        }
-        if (window.PRO_USERS && Array.isArray(window.PRO_USERS) && (window.PRO_USERS.includes(u.id) || window.PRO_USERS.includes(Number(u.id)))) {
-          localStorage.setItem('anatomy_pro_unlocked', 'true');
-          return true;
-        }
-      }
-    }
-
-    return false;
-  };
+  const isProUnlocked = () => serverFreeMode || serverPro;
 
   window.copyDonateCard = function() {
     const card = '9860080128483288';
@@ -202,6 +173,13 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         switchView('contact');
       };
+    } else {
+      // Access was lost (PRO revoked, or free mode switched off): back to the "buy PRO" badge.
+      btn.textContent = "⭐ PRO (19 990 so'm)";
+      btn.style.background = 'linear-gradient(135deg, #f59e0b, #f43f5e)';
+      btn.setAttribute('href', 'https://t.me/Anatomyaexam_bot?start=pro');
+      btn.style.cursor = '';
+      btn.onclick = null;
     }
   };
   updateHeaderProBadge();
@@ -718,36 +696,35 @@ document.addEventListener('DOMContentLoaded', () => {
   getRandomTicket();
   renderAllTicketsGrid();
 
-  // Sync free_mode and user PRO status live from backend
-  const tgUid = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || 0;
-  fetch(`https://anatomiya-bot.onrender.com/api/config?uid=${tgUid}`)
+  // Ask the backend who this user is. It checks the Telegram signature, registers the
+  // user with the bot and answers with their real PRO status and the free-mode switch.
+  fetch(`${API_BASE}/api/config`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ init_data: tgInitData })
+  })
     .then(r => r.ok ? r.json() : null)
     .then(cfg => {
-      if (!cfg) return;
-      let needsRefresh = false;
-      if (typeof cfg.free_mode === 'boolean' && cfg.free_mode !== serverFreeMode) {
-        serverFreeMode = cfg.free_mode;
-        needsRefresh = true;
+      if (!cfg || typeof cfg.free_mode !== 'boolean') return;
+      const freeMode = cfg.free_mode;
+      const pro = cfg.is_pro === true;
+      try {
+        localStorage.setItem(ACCESS_CACHE_KEY, JSON.stringify({
+          uid: tgUserId, is_pro: pro, free_mode: freeMode, ts: Date.now()
+        }));
+      } catch (e) {}
+      if (freeMode === serverFreeMode && pro === serverPro) return;
+
+      serverFreeMode = freeMode;
+      serverPro = pro;
+      updateHeaderProBadge();
+      const curTicket = tickets.find(t => t.ticket === currentTicketNum);
+      if (curTicket) {
+        renderTicket(curTicket, randomTicketBox);
       }
-      if (cfg.is_pro && !isProUnlocked()) {
-        localStorage.setItem('anatomy_pro_unlocked', 'true');
-        needsRefresh = true;
-      } else if (cfg.revoked && tgUid && tgUid !== 8007230026) {
-        if (localStorage.getItem('anatomy_pro_unlocked') === 'true') {
-          localStorage.removeItem('anatomy_pro_unlocked');
-          needsRefresh = true;
-        }
-      }
-      if (needsRefresh) {
-        updateHeaderProBadge();
-        const curTicket = tickets.find(t => t.ticket === currentTicketNum);
-        if (curTicket) {
-          renderTicket(curTicket, randomTicketBox);
-        }
-        renderAllTicketsGrid();
-        if (searchInput && searchInput.value.trim()) {
-          executeSearch(searchInput.value);
-        }
+      renderAllTicketsGrid();
+      if (searchInput && searchInput.value.trim()) {
+        executeSearch(searchInput.value);
       }
     })
     .catch(() => {});
