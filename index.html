@@ -23,17 +23,20 @@
         </svg>
       </div>
       <div>
-        <div class="brand-title">Anatomiya Yordamchi</div>
-        <div class="brand-sub">2-KURS OG'ZAKI IMTIHON (50 BILET)</div>
+        <div class="brand-title" id="brandTitle">Anatomiya Yordamchi</div>
+        <div class="brand-sub" id="brandSub">2-KURS OG'ZAKI IMTIHON (50 BILET)</div>
       </div>
     </div>
-    <div style="display:flex; align-items:center; gap:0.5rem;">
+    <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap; justify-content:flex-end;">
+      <button id="langSwitchBtn" type="button" class="header-badge" style="cursor:pointer; background:rgba(0,242,254,0.12); border:1px solid rgba(0,242,254,0.45); color:#00f2fe; font-weight:800; padding:0.38rem 0.7rem; border-radius:999px;">
+        🇺🇿 UZ / 🇷🇺 RU
+      </button>
       <a id="headerProBtn" href="https://t.me/Anatomyaexam_bot?start=pro" target="_blank" class="header-badge" style="background:linear-gradient(135deg, #f59e0b, #f43f5e); color:#fff; text-decoration:none; font-weight:800; border:none; padding:0.4rem 0.75rem; border-radius:999px;">
         ⭐ PRO (19 990 so'm)
       </a>
-      <div class="header-badge">
+      <div class="header-badge" id="headerTicketsBadge">
         <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-        <span>50 Bilet</span>
+        <span id="headerTicketsText">50 Bilet</span>
       </div>
     </div>
   </header>
@@ -51,8 +54,8 @@
     <!-- VIEW 2: ALL 50 TICKETS -->
     <section id="viewAll" style="display:none;">
       <div style="margin-bottom:1rem;">
-        <h3 style="font-size:1.3rem; font-weight:900; color:#fff; margin-bottom:0.35rem;">Barcha 50 ta Biletlar Ro'yxati</h3>
-        <p style="font-size:0.92rem; color:var(--text-muted); margin:0;">Kerakli bilet raqamini tanlang va savollarini o'qing:</p>
+        <h3 id="allTicketsTitle" style="font-size:1.3rem; font-weight:900; color:#fff; margin-bottom:0.35rem;">Barcha 50 ta Biletlar Ro'yxati</h3>
+        <p id="allTicketsSub" style="font-size:0.92rem; color:var(--text-muted); margin:0;">Kerakli bilet raqamini tanlang va savollarini o'qing:</p>
       </div>
 
       <div class="tickets-grid" id="ticketPillsGrid">
@@ -232,8 +235,9 @@
     </div>
   </div>
 
-  <script src="js/data_anatomy.js?v=2.4"></script>
-  <script src="js/pro_users.js?v=2.4"></script>
-  <script src="js/app.js?v=2.4"></script>
+  <script src="js/data_anatomy.js?v=2.5"></script>
+  <script src="js/data_anatomy_ru.js?v=2.5"></script>
+  <script src="js/pro_users.js?v=2.5"></script>
+  <script src="js/app.js?v=2.5"></script>
 </body>
 </html>

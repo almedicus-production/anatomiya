@@ -23,8 +23,20 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
-  const data = window.ANATOMY_DATA || { tickets: [] };
-  const tickets = data.tickets || [];
+  const urlLang = new URLSearchParams(window.location.search).get('lang');
+  let currentLang = (urlLang === 'ru' || urlLang === 'uz')
+    ? urlLang
+    : (localStorage.getItem('anatomy_lang') === 'ru' ? 'ru' : 'uz');
+  localStorage.setItem('anatomy_lang', currentLang);
+
+  const tr = (uz, ru) => (currentLang === 'ru' ? ru : uz);
+  const getTickets = () => {
+    if (currentLang === 'ru' && window.ANATOMY_DATA_RU && Array.isArray(window.ANATOMY_DATA_RU.tickets) && window.ANATOMY_DATA_RU.tickets.length) {
+      return window.ANATOMY_DATA_RU.tickets;
+    }
+    return (window.ANATOMY_DATA && window.ANATOMY_DATA.tickets) ? window.ANATOMY_DATA.tickets : [];
+  };
+  let tickets = getTickets();
 
   let currentTab = 'random';
   let currentTicketNum = 1;
@@ -55,10 +67,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const BADGE_CLASSES = {
     'Osteologiya': 'q-badge-osteo',
+    'Кости': 'q-badge-osteo',
+    'Suyak': 'q-badge-osteo',
     'Miologiya': 'q-badge-myo',
+    'Мышцы': 'q-badge-myo',
+    'Muskul': 'q-badge-myo',
     'Splanxnologiya': 'q-badge-splanx',
+    'Внутренние органы': 'q-badge-splanx',
+    'Ichki a\'zo': 'q-badge-splanx',
     'Angiologiya': 'q-badge-angio',
-    'Nevrologiya': 'q-badge-neuro'
+    'Сердечно-сосудистая система': 'q-badge-angio',
+    'Yurak-qon': 'q-badge-angio',
+    'Nevrologiya': 'q-badge-neuro',
+    'Нервная система': 'q-badge-neuro',
+    'Nerv': 'q-badge-neuro',
+    'Суставы': 'q-badge-osteo',
+    'Bo\'g\'im': 'q-badge-osteo'
+  };
+
+  const CAT_ICON_MAP = {
+    'Osteologiya': 'Osteologiya', 'Кости': 'Osteologiya', 'Suyak': 'Osteologiya', 'Суставы': 'Osteologiya', "Bo'g'im": 'Osteologiya',
+    'Miologiya': 'Miologiya', 'Мышцы': 'Miologiya', 'Muskul': 'Miologiya',
+    'Splanxnologiya': 'Splanxnologiya', 'Внутренние органы': 'Splanxnologiya', "Ichki a'zo": 'Splanxnologiya',
+    'Angiologiya': 'Angiologiya', 'Сердечно-сосудистая система': 'Angiologiya', 'Yurak-qon': 'Angiologiya',
+    'Nevrologiya': 'Nevrologiya', 'Нервная система': 'Nevrologiya', 'Nerv': 'Nevrologiya'
   };
 
   // Format clean HTML from answer text
@@ -79,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 1. Render Question Accordion Item
   function renderQuestionAccordion(q, isExpanded = false) {
     const badgeCls = BADGE_CLASSES[q.category] || 'q-badge-osteo';
-    const catIcon = SVG_ICONS[q.category] || '';
+    const catIcon = SVG_ICONS[CAT_ICON_MAP[q.category] || q.category] || '';
     const activeCls = isExpanded ? 'active' : '';
 
     let figureHTML = '';
@@ -87,10 +119,10 @@ document.addEventListener('DOMContentLoaded', () => {
       figureHTML = `
         <div class="anatomy-figure-box">
           <div class="anatomy-figure-header">
-            <span style="display:flex; align-items:center; gap:0.5rem; font-weight:800;">🖼️ Anatomik Chizma / Rasm</span>
+            <span style="display:flex; align-items:center; gap:0.5rem; font-weight:800;">🖼️ ${tr('Anatomik Chizma / Rasm', 'Страница учебника (М. Р. Сапин)')}</span>
             <div style="display:flex; align-items:center; gap:0.45rem;">
               <button class="figure-zoom-btn" onclick="event.stopPropagation(); window.openImageModal('${q.figure}', '${q.question.replace(/'/g, "\\'")}', '${q.id}')">
-                🔍 Zoom (Kattalashtirish)
+                🔍 ${tr('Zoom (Kattalashtirish)', 'Увеличить (Zoom)')}
               </button>
             </div>
           </div>
@@ -98,8 +130,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <img src="${q.figure}" alt="${q.question}" class="anatomy-figure-img" loading="lazy">
           </div>
           <div class="anatomy-figure-caption">
-            <strong>Anatomik tuzilma:</strong> ${q.question}<br>
-            <span style="font-size:0.86rem; color:var(--primary); font-weight:700;">💡 Rasm ustiga yoki «🔍 Zoom» tugmasiga bosing — anatomik tasvirni kattalashtirib va ko'rsatkichlari bilan ko'rishingiz mumkin.</span>
+            <strong>${tr('Anatomik tuzilma:', 'Тема вопроса:')}</strong> ${q.question}<br>
+            <span style="font-size:0.86rem; color:var(--primary); font-weight:700;">💡 ${tr("Rasm ustiga yoki «🔍 Zoom» tugmasiga bosing — anatomik tasvirni kattalashtirib va ko'rsatkichlari bilan ko'rishingiz mumkin.", 'Нажмите на страницу или «🔍 Увеличить», чтобы открыть страницу учебника М. Р. Сапина в высоком качестве.')}</span>
           </div>
         </div>
       `;
@@ -110,7 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="question-header">
           <span class="q-badge ${badgeCls}">
             ${catIcon}
-            <span>${q.q_num}-savol • ${q.category}</span>
+            <span>${q.q_num}-${tr('savol', 'вопрос')} • ${q.category}</span>
           </span>
           <div class="question-title">${q.question}</div>
           <span class="toggle-arrow">${SVG_ICONS['Chevron']}</span>
@@ -192,7 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btn = document.getElementById('headerProBtn');
     if (!btn) return;
     if (serverFreeMode || isProUnlocked()) {
-      btn.textContent = serverFreeMode ? '💝 Donat' : '🌟 PRO • Donat';
+      btn.textContent = serverFreeMode ? tr('💝 Donat', '💝 Донат') : tr('🌟 PRO • Donat', '🌟 PRO • Донат');
       btn.style.background = serverFreeMode
         ? 'linear-gradient(135deg, #f59e0b, #f43f5e)'
         : 'linear-gradient(135deg, #10b981, #06b6d4)';
@@ -202,9 +234,58 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         switchView('contact');
       };
+    } else {
+      btn.textContent = tr("⭐ PRO (19 990 so'm)", '⭐ PRO (19 990 сум)');
     }
   };
   updateHeaderProBadge();
+
+  function applyLanguageUI() {
+    const langBtn = document.getElementById('langSwitchBtn');
+    if (langBtn) {
+      langBtn.textContent = currentLang === 'ru' ? '🇷🇺 RU • Русский' : "🇺🇿 UZ • O'zbekcha";
+    }
+    const brandTitle = document.getElementById('brandTitle');
+    const brandSub = document.getElementById('brandSub');
+    const headerTicketsText = document.getElementById('headerTicketsText');
+    const allTicketsTitle = document.getElementById('allTicketsTitle');
+    const allTicketsSub = document.getElementById('allTicketsSub');
+    if (brandTitle) brandTitle.textContent = tr('Anatomiya Yordamchi', 'Помощник по анатомии');
+    if (brandSub) brandSub.textContent = tr("2-KURS OG'ZAKI IMTIHON (50 BILET)", 'УСТНЫЙ ЭКЗАМЕН • М. Р. САПИН Т.1–2');
+    if (headerTicketsText) headerTicketsText.textContent = tr('50 Bilet', '50 Билетов');
+    if (allTicketsTitle) allTicketsTitle.textContent = tr("Barcha 50 ta Biletlar Ro'yxati", 'Список всех 50 билетов');
+    if (allTicketsSub) allTicketsSub.textContent = tr("Kerakli bilet raqamini tanlang va savollarini o'qing:", 'Выберите нужный номер билета и изучите вопросы:');
+    if (searchInput) searchInput.placeholder = tr(
+      "Termin, suyak yoki a'zo nomini yozing (peshona, aorta, vagus, diafragma)...",
+      'Введите термин, кость или орган (лобная, аорта, блуждающий, диафрагма)...'
+    );
+    const tabLabels = {
+      random: tr('Bilet Olish', 'Случайный'),
+      all: tr('50 Bilet', '50 Билетов'),
+      search: tr('Qidiruv', 'Поиск'),
+      contact: tr('Aloqa / Donat', 'Связь / Донат')
+    };
+    document.querySelectorAll('.bottom-tab').forEach(tab => {
+      const span = tab.querySelector('span');
+      if (span && tabLabels[tab.dataset.view]) span.textContent = tabLabels[tab.dataset.view];
+    });
+    updateHeaderProBadge();
+  }
+
+  const langSwitchBtn = document.getElementById('langSwitchBtn');
+  if (langSwitchBtn) {
+    langSwitchBtn.addEventListener('click', () => {
+      currentLang = currentLang === 'uz' ? 'ru' : 'uz';
+      localStorage.setItem('anatomy_lang', currentLang);
+      tickets = getTickets();
+      applyLanguageUI();
+      const curT = tickets.find(t => t.ticket === currentTicketNum) || tickets[0];
+      if (curT && randomTicketBox) renderTicket(curT, randomTicketBox);
+      renderAllTicketsGrid();
+      if (currentTab === 'search') executeSearch(searchInput ? searchInput.value : '');
+    });
+  }
+  applyLanguageUI();
 
   // 2. Render Single Ticket View
   function renderTicket(ticketObj, targetContainer) {
@@ -217,15 +298,18 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="ticket-hero-header">
           <div class="ticket-number-badge">
             <span style="color:var(--primary); display:inline-flex;">${SVG_ICONS['Ticket']}</span>
-            <span><span class="ticket-num-highlight">${ticketObj.ticket}-Bilet ${isLocked ? '🔒' : ''}</span></span>
+            <span><span class="ticket-num-highlight">${ticketObj.ticket}-${tr('Bilet', 'Билет')} ${isLocked ? '🔒' : ''}</span></span>
           </div>
           <button class="btn-primary-action" id="randomizeBtn">
             ${SVG_ICONS['Shuffle']}
-            <span>Boshqa Bilet Olish</span>
+            <span>${tr('Boshqa Bilet Olish', 'Другой билет')}</span>
           </button>
         </div>
         <p class="ticket-intro-desc">
-          Odam anatomiyasining 5 ta asosiy bo'limi (Osteologiya, Miologiya, Splanxnologiya, Angiologiya, Nevrologiya) bo'yicha imtihon savollari. ${isLocked ? '' : "Savol ustiga bosib to'liq javobini o'qing:"}
+          ${tr(
+            "Odam anatomiyasining 5 ta asosiy bo'limi (Osteologiya, Miologiya, Splanxnologiya, Angiologiya, Nevrologiya) bo'yicha imtihon savollari.",
+            'Экзаменационные вопросы по основным разделам анатомии человека (по учебнику М. Р. Сапина, Т. 1–2).'
+          )} ${isLocked ? '' : tr("Savol ustiga bosib to'liq javobini o'qing:", 'Нажмите на вопрос, чтобы открыть полный ответ и страницу учебника:')}
         </p>
       </div>
     `;
@@ -235,28 +319,31 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="pro-banner-card" style="background: linear-gradient(135deg, rgba(14,22,40,0.96) 0%, rgba(20,30,55,0.96) 100%); border: 1px solid rgba(0,242,254,0.3); border-radius: 20px; padding: 2rem 1.25rem; text-align: center; margin-top: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,0.4);">
           <div style="font-size: 2.8rem; margin-bottom: 0.6rem;">🔒</div>
           <h3 style="color: #fff; font-size: 1.35rem; font-weight: 900; margin-bottom: 0.5rem;">
-            ${ticketObj.ticket}-Bilet PRO Obunada Mavjud
+            ${ticketObj.ticket}-${tr('Bilet PRO Obunada Mavjud', 'Билет доступен в PRO-подписке')}
           </h3>
           <p style="color: var(--text-muted); font-size: 0.95rem; max-width: 520px; margin: 0 auto 1.25rem; line-height: 1.6;">
-            1–7-biletlar barcha talabalar uchun bepul ochiq. 8-dan 50-gacha bo'lgan barcha imtihon biletlari, to'liq rasmiy javoblar va A.G'. Ahmedov darsligi sahifalarini ochish uchun PRO obunani faollashtiring.
+            ${tr(
+              "1–7-biletlar barcha talabalar uchun bepul ochiq. 8-dan 50-gacha bo'lgan barcha imtihon biletlari, to'liq rasmiy javoblar va A.G'. Ahmedov darsligi sahifalarini ochish uchun PRO obunani faollashtiring.",
+              'Билеты 1–7 открыты бесплатно. Активируйте PRO-подписку, чтобы открыть все билеты с 8 по 50, полные ответы и страницы учебника М. Р. Сапина (Том 1 и 2).'
+            )}
           </p>
           <div style="background: #090e1a; border: 1px solid rgba(0,242,254,0.35); border-radius: 14px; padding: 1.25rem; max-width: 440px; margin: 0 auto 1.4rem; text-align: left;">
             <div style="color: var(--primary); font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.35rem;">
-              💳 To'lov Ma'lumotlari:
+              💳 ${tr("To'lov Ma'lumotlari:", 'Реквизиты для оплаты:')}
             </div>
             <div style="color: #fff; font-size: 1.2rem; font-family: monospace; font-weight: 900; letter-spacing: 1.2px; margin-bottom: 0.45rem; user-select: all;">
               9860 0801 2848 3288
             </div>
             <div style="color: var(--accent-amber); font-weight: 800; font-size: 1rem;">
-              💰 Narxi: 19 990 so'm (1 martalik to'lov)
+              💰 ${tr("Narxi: 19 990 so'm (1 martalik to'lov)", 'Стоимость: 19 990 сум (единоразово)')}
             </div>
             <p style="color: #94a3b8; font-size: 0.82rem; margin-top: 0.65rem; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 0.55rem; line-height: 1.5;">
-              ❤️ Ushbu summa loyihani qo'llab-quvvatlashga va yanada rivojlantirishga qo'shilgan beminnat hissangizdir.
+              ❤️ ${tr("Ushbu summa loyihani qo'llab-quvvatlashga va yanada rivojlantirishga qo'shilgan beminnat hissangizdir.", 'Эта сумма направляется на поддержку и развитие учебного проекта.')}
             </p>
           </div>
           <div style="display:flex; flex-direction:column; gap:0.6rem; align-items:center; max-width:380px; margin:0 auto;">
             <a href="https://t.me/Anatomyaexam_bot?start=pro" target="_blank" class="btn-primary-action" style="text-decoration: none; width:100%; justify-content:center; display: inline-flex; align-items: center; gap: 0.55rem; font-size: 1.02rem; padding: 0.85rem 1.6rem; border-radius: 12px; font-weight: 800;">
-              🤖 Telegram Botda PRO Olish / Chek Yuborish
+              🤖 ${tr('Telegram Botda PRO Olish / Chek Yuborish', 'Получить PRO / Отправить чек в боте')}
             </a>
           </div>
         </div>
@@ -328,15 +415,18 @@ document.addEventListener('DOMContentLoaded', () => {
   function executeSearch(query) {
     const cleanQ = query.trim().toLowerCase();
     if (!cleanQ) {
-      searchResultsBox.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:3rem 1rem; font-size:1.05rem;">Qidirmoqchi bo\'lgan anatomik termin yoki suyak nomini kiriting...</div>';
+      searchResultsBox.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:3rem 1rem; font-size:1.05rem;">${tr("Qidirmoqchi bo'lgan anatomik termin yoki suyak nomini kiriting...", 'Введите анатомический термин, кость или орган для поиска...')}</div>`;
       return;
     }
 
     let matches = [];
     tickets.forEach(t => {
       t.questions.forEach(q => {
-        if (activeCategoryFilter !== 'all' && q.category.toLowerCase() !== activeCategoryFilter.toLowerCase()) {
-          return;
+        if (activeCategoryFilter !== 'all') {
+          const normCat = CAT_ICON_MAP[q.category] || q.category;
+          if (normCat.toLowerCase() !== activeCategoryFilter.toLowerCase() && q.category.toLowerCase() !== activeCategoryFilter.toLowerCase()) {
+            return;
+          }
         }
 
         if (q.question.toLowerCase().includes(cleanQ) || q.answer.toLowerCase().includes(cleanQ)) {
