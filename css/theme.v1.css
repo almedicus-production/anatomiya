@@ -636,3 +636,12 @@ main #copyDonateCardBtn {
 
 :where(#duelRoot) :where(:focus-visible),
 :where(#ratingRoot) :where(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ four tabs: 50 Bilet, Qidiruv, Duel, Reyting
+ * ("Bilet olish" and "Aloqa" were taken out of the tab bar; the header Donat button still opens Aloqa) */
+
+.bottom-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bottom-tab { font-size: 11.5px; }
+
+/* the random-ticket button belonged to the removed "Bilet olish" tab */
+#randomizeBtn { display: none !important; }

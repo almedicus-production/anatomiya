@@ -47,14 +47,14 @@
   <main class="container">
 
     <!-- VIEW 1: RANDOM TICKET (SIMULATOR) -->
-    <section id="viewRandom">
+    <section id="viewRandom" style="display:none;">
       <div id="randomTicketContent">
         <!-- Rendered by JS -->
       </div>
     </section>
 
     <!-- VIEW 2: ALL 50 TICKETS -->
-    <section id="viewAll" style="display:none;">
+    <section id="viewAll">
       <div style="margin-bottom:1rem;">
         <h3 id="allTicketsTitle" style="font-size:1.3rem; font-weight:900; color:#fff; margin-bottom:0.35rem;">Barcha 50 ta Biletlar Ro'yxati</h3>
         <p id="allTicketsSub" style="font-size:0.92rem; color:var(--text-muted); margin:0;">Kerakli bilet raqamini tanlang va savollarini o'qing:</p>
@@ -175,13 +175,13 @@
 
   <!-- FIXED BOTTOM NAVIGATION BAR -->
   <nav class="bottom-bar">
-    <button class="bottom-tab active" data-view="random">
-      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
-      <span>Bilet Olish</span>
-    </button>
-    <button class="bottom-tab" data-view="all">
+    <button class="bottom-tab active" data-view="all">
       <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
       <span>50 Bilet</span>
+    </button>
+    <button class="bottom-tab" data-view="search">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <span>Qidiruv</span>
     </button>
     <button class="bottom-tab tab-duel" data-view="duel">
       <span class="tab-duel-disc" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg></span>
@@ -190,14 +190,6 @@
     <button class="bottom-tab" data-view="rating">
       <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h2.5a1.5 1.5 0 0 1 0 3.5c-.9 1.2-1.6 1.7-2.7 2"/><path d="M7 5H4.5a1.5 1.5 0 0 0 0 3.5c.9 1.2 1.6 1.7 2.7 2"/></svg>
       <span>Reyting</span>
-    </button>
-    <button class="bottom-tab" data-view="search">
-      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-      <span>Qidiruv</span>
-    </button>
-    <button class="bottom-tab" data-view="contact">
-      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-      <span>Aloqa</span>
     </button>
   </nav>
 

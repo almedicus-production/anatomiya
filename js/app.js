@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   let tickets = getTickets();
 
-  let currentTab = 'random';
+  let currentTab = 'all';
   let currentTicketNum = 1;
   let activeCategoryFilter = 'all';
   let serverFreeMode = new URLSearchParams(window.location.search).get('free') === '1';
@@ -408,7 +408,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const selectedTicketContainer = document.getElementById('selectedTicketView');
-    renderTicket(tickets[0], selectedTicketContainer);
+    renderTicket(tickets.find(t => t.ticket === currentTicketNum) || tickets[0], selectedTicketContainer);
   }
 
   // 5. Search Across All 250 Questions
@@ -817,8 +817,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Init default views
-  getRandomTicket();
+  // Init default views (the "Bilet olish" tab is gone: the app opens on the 50 tickets)
   renderAllTicketsGrid();
 
   // Sync free_mode and user PRO status live from backend
