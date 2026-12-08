@@ -510,6 +510,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 6. Bottom Navigation Tabs & View Switcher
   const bottomTabs = document.querySelectorAll('.bottom-tab');
   function switchView(target) {
+    if (target === 'home') target = 'random';   // duel.v8.js says "home" for the first tab
     currentTab = target;
     bottomTabs.forEach(t => {
       if (t.dataset.view === target) t.classList.add('active');
@@ -519,8 +520,20 @@ document.addEventListener('DOMContentLoaded', () => {
     if (containerAll) containerAll.style.display = target === 'all' ? 'block' : 'none';
     if (containerSearch) containerSearch.style.display = target === 'search' ? 'block' : 'none';
     if (containerContact) containerContact.style.display = target === 'contact' ? 'block' : 'none';
+    // Duel and Reyting (js/duel.v8.js draws them)
+    const viewDuel = document.getElementById('viewDuel');
+    const viewRating = document.getElementById('viewRating');
+    if (viewDuel) viewDuel.style.display = target === 'duel' ? 'block' : 'none';
+    if (viewRating) viewRating.style.display = target === 'rating' ? 'block' : 'none';
+    if (window.AnatomyDuel) {
+      if (target === 'duel') window.AnatomyDuel.enter();
+      else window.AnatomyDuel.leave();
+      if (target === 'rating') window.AnatomyDuel.enterRating();
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+  // duel.v8.js switches tabs through this (e.g. "Duel o'ynash" on the rating page)
+  window.AnatomyApp = { switchTab: switchView };
 
   bottomTabs.forEach(tab => {
     tab.addEventListener('click', () => {

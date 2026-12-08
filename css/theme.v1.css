@@ -1,0 +1,638 @@
+/* Anatomiya Yordamchi — light, minimal theme (loaded after style.css).
+ *
+ * White background, ink text, thin lines; no glow, no gradients, no shadows.
+ * Colours come from the user's Telegram theme where it gives them.
+ * Only the look changes here: no content, no data, no behaviour.
+ * Inline colours written by index.html and app.js are overridden at the end of the file.
+ */
+
+:root {
+  /* palette of the earlier white design (style.v6.css) */
+  --bg: var(--tg-theme-bg-color, #ffffff);
+  --ink: var(--tg-theme-text-color, #16202a);
+  --quiet: var(--tg-theme-hint-color, #66727f);
+  --fill: var(--tg-theme-secondary-bg-color, #f2f4f7);
+  --line: rgba(22, 32, 42, 0.13);
+  --bone: #7a6238;
+  --muscle: #b0432c;
+  --viscera: #2a735e;
+  --vessel: #2b5fa6;
+  --nerve: #866700;
+  --serif: Charter, "Iowan Old Style", "Noto Serif", Cambria, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --gold: #f2c14e;
+  --gold-ink: #231a02;
+  --gold-soft: rgba(242, 193, 78, 0.18);
+  --gold-line: rgba(196, 148, 22, 0.55);
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --spring: cubic-bezier(0.3, 1.4, 0.5, 1);
+  --tabs-h: 56px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+
+  /* the variables style.css and app.js use, mapped onto that palette */
+  --bg-dark: var(--bg);
+  --bg-surface: var(--bg);
+  --bg-card: var(--bg);
+  --bg-card-hover: var(--bg);
+  --bg-answer: var(--bg);
+  --primary: var(--vessel);
+  --primary-glow: transparent;
+  --primary-gradient: var(--ink);
+  --accent-cyan: var(--vessel);
+  --accent-emerald: var(--viscera);
+  --accent-purple: var(--nerve);
+  --accent-amber: #8a6200;
+  --accent-rose: var(--muscle);
+  --text-pure: var(--ink);
+  --text-main: var(--ink);
+  --text-muted: var(--quiet);
+  --text-dim: var(--quiet);
+  --border-subtle: var(--line);
+  --border-card: var(--line);
+  --border-hover: var(--ink);
+  --font-family: var(--sans);
+  --shadow-lg: none;
+}
+
+html[data-theme="dark"] {
+  --bg: var(--tg-theme-bg-color, #17212b);
+  --ink: var(--tg-theme-text-color, #eef1f4);
+  --quiet: var(--tg-theme-hint-color, #8d9aa8);
+  --fill: var(--tg-theme-secondary-bg-color, #202b36);
+  --line: rgba(255, 255, 255, 0.15);
+  --bone: #cdb283;
+  --muscle: #ec9079;
+  --viscera: #6fc6ab;
+  --vessel: #86aeec;
+  --nerve: #e2c043;
+  --accent-amber: #e2c043;
+  --gold-soft: rgba(242, 193, 78, 0.14);
+  --gold-line: rgba(242, 193, 78, 0.5);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.5;
+  padding-bottom: calc(var(--tabs-h) + var(--safe-b) + 16px);
+}
+
+/* ------------------------------------------------------------------ header */
+
+.exam-header {
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 16px;
+  gap: 10px;
+}
+
+.brand-box { gap: 10px; min-width: 0; }
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--fill);
+  border: 0;
+  color: var(--ink);
+}
+
+.brand-title {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.brand-sub {
+  color: var(--quiet);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-box > div:last-child { min-width: 0; }
+.brand-title { white-space: nowrap; }
+
+/* the "50 Bilet" pill repeats the tab below; the header keeps only language and PRO */
+#headerTicketsBadge { display: none !important; }
+
+@media (max-width: 420px) {
+  .brand-icon { display: none; }
+  .brand-title { font-size: 17px; }
+}
+
+.header-badge {
+  background: var(--fill);
+  color: var(--ink);
+  border: 0;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 10px;
+}
+
+#headerProBtn {
+  background: var(--gold) !important;
+  color: var(--gold-ink) !important;
+}
+
+#langSwitchBtn {
+  background: var(--fill) !important;
+  border: 0 !important;
+  color: var(--ink) !important;
+  font-weight: 700 !important;
+}
+
+/* ------------------------------------------------------------------ layout */
+
+.container {
+  max-width: 720px;
+  padding: 16px;
+}
+
+/* ------------------------------------------------------------------ ticket */
+
+.ticket-hero {
+  background: var(--bg);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 4px 0 16px;
+  margin-bottom: 16px;
+  box-shadow: none;
+}
+
+.ticket-hero::before { display: none; }
+
+.ticket-number-badge {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0;
+}
+
+.ticket-number-badge .ticket-num-highlight {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--ink);
+}
+
+.ticket-intro-desc {
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.btn-primary-action {
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 999px;
+  box-shadow: none;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 9px 16px;
+}
+
+/* ------------------------------------------------------------------ questions */
+
+.questions-list { gap: 0; }
+
+.question-item {
+  background: var(--bg);
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.question-item:last-child { border-bottom: 1px solid var(--line); }
+
+.question-item.active {
+  background: var(--bg);
+  border-color: var(--line);
+}
+
+/* label on top, question under it, arrow on the right */
+.question-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 4px;
+  padding: 14px 0;
+}
+
+.question-header > .q-badge { grid-column: 1; grid-row: 1; justify-self: start; margin: 0; }
+.question-header > .question-title { grid-column: 1; grid-row: 2; }
+.question-header > .toggle-arrow { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+
+.q-badge {
+  background: none !important;
+  border: 0 !important;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.q-badge-osteo { color: var(--bone) !important; }
+.q-badge-myo { color: var(--muscle) !important; }
+.q-badge-splanx { color: var(--viscera) !important; }
+.q-badge-angio { color: var(--vessel) !important; }
+.q-badge-neuro { color: var(--nerve) !important; }
+
+.question-title {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.toggle-arrow {
+  width: 28px;
+  height: 28px;
+  background: var(--fill);
+  border: 0;
+  color: var(--quiet);
+}
+
+.question-item.active .toggle-arrow {
+  background: var(--fill);
+  color: var(--ink);
+  border: 0;
+}
+
+.question-body {
+  padding: 4px 0 20px;
+  border-top: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.answer-box {
+  background: var(--fill);
+  border: 0;
+  border-radius: 12px;
+}
+
+.latin-term {
+  color: var(--vessel);
+  background: none;
+  border: 0;
+  font-style: italic;
+}
+
+/* ------------------------------------------------------------------ figures */
+
+.anatomy-figure-box {
+  background: var(--bg) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+.anatomy-figure-header {
+  background: var(--bg) !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+}
+
+.anatomy-figure-img-wrap {
+  background: #ffffff !important;
+  border-color: var(--line) !important;
+}
+
+.anatomy-figure-caption {
+  background: var(--bg) !important;
+  color: var(--quiet) !important;
+  border-color: var(--line) !important;
+}
+
+.figure-zoom-btn,
+.figure-pdf-btn,
+.figure-link-btn {
+  background: var(--fill) !important;
+  color: var(--ink) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.figure-legend-card {
+  background: var(--fill) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.legend-header { color: var(--ink) !important; }
+
+.legend-chip {
+  background: var(--bg) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink) !important;
+}
+
+.legend-num {
+  background: var(--ink) !important;
+  color: var(--bg) !important;
+}
+
+.legend-trans { color: var(--quiet) !important; }
+
+.view-mode-tabs { background: var(--fill) !important; border: 0 !important; }
+.view-mode-tab { color: var(--quiet) !important; background: none !important; }
+.view-mode-tab.active { background: var(--bg) !important; color: var(--ink) !important; box-shadow: none !important; }
+
+/* ------------------------------------------------------------------ search */
+
+.search-input {
+  background: var(--fill);
+  border: 0;
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.search-input:focus {
+  border: 0;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.search-icon-pos { color: var(--quiet); }
+
+.cat-filter-btn {
+  background: var(--fill);
+  border: 0;
+  color: var(--quiet);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.cat-filter-btn.active {
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ 50 tickets */
+
+.tickets-grid {
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 8px;
+}
+
+.ticket-cell {
+  background: var(--fill);
+  border: 0;
+  border-radius: 12px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--ink);
+  padding: 12px 0;
+}
+
+.ticket-cell:hover,
+.ticket-cell.active {
+  background: var(--ink);
+  color: var(--bg);
+  transform: none;
+  box-shadow: none;
+}
+
+.ticket-cell.ticket-cell-locked,
+.ticket-cell.ticket-cell-locked:hover {
+  background: var(--fill);
+  color: var(--quiet);
+  opacity: 0.7;
+}
+
+/* ------------------------------------------------------------------ bottom tabs */
+
+.bottom-bar {
+  height: auto;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  box-shadow: none;
+  padding-bottom: var(--safe-b);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.bottom-tab {
+  color: var(--quiet);
+  background: none;
+  font-size: 10.5px;
+  font-weight: 600;
+  gap: 3px;
+  min-width: 0;
+  height: var(--tabs-h);
+  padding: 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bottom-tab .svg-icon { width: 21px; height: 21px; }
+
+.bottom-tab.active {
+  color: var(--ink);
+  background: none;
+  box-shadow: none;
+}
+
+.bottom-tab.active::before,
+.bottom-tab.active::after { display: none; }
+
+/* the duel tab: the raised red disc of the earlier design (duel.v7.css draws it) */
+.bottom-tab.tab-duel {
+  overflow: visible;
+  justify-content: flex-end;
+  padding-bottom: 7px;
+  color: var(--duel-b);
+}
+
+.bottom-tab.tab-duel .tab-duel-disc {
+  top: -20px;
+  width: 50px;
+  height: 50px;
+  margin-left: -25px;
+}
+
+.bottom-tab.tab-duel .tab-duel-disc svg { width: 24px; height: 24px; }
+
+.bottom-tab.tab-duel.active .tab-duel-disc {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 7px var(--duel-glow), 0 8px 20px var(--duel-glow);
+}
+
+/* ------------------------------------------------------------------ image viewer stays dark */
+
+.image-modal-overlay { background: #0d0f12 !important; }
+.modal-top-bar { background: #0d0f12 !important; border-color: rgba(255, 255, 255, 0.12) !important; box-shadow: none !important; }
+.modal-badge { background: rgba(255, 255, 255, 0.1) !important; color: #fff !important; border: 0 !important; }
+.modal-tool-btn { background: rgba(255, 255, 255, 0.08) !important; color: #fff !important; border: 0 !important; box-shadow: none !important; }
+.zoom-badge { background: rgba(255, 255, 255, 0.08) !important; color: #fff !important; border: 0 !important; }
+.modal-legend-drawer { background: #ffffff !important; color: #16202a !important; box-shadow: none !important; }
+.modal-legend-drawer-header { background: #ffffff !important; color: #16202a !important; border-color: rgba(22, 32, 42, 0.13) !important; }
+
+/* ------------------------------------------------------------------ inline colours from index.html / app.js */
+
+/* dark gradient cards (contact, donate, PRO lock) -> plain light cards */
+main [style*="linear-gradient(135deg, rgba("],
+main [style*="background: #090e1a"],
+main [style*="background:#090e1a"],
+main [style*="background: #0d1424"],
+main [style*="background:#0d1424"] {
+  background: var(--fill) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+main [style*="background:#090e1a"] [style*="background"],
+main [style*="background: #090e1a"] [style*="background"] {
+  background: var(--bg) !important;
+}
+
+/* small tinted icon squares */
+main [style*="background:rgba(0,242,254"],
+main [style*="background:rgba(245,158,11"],
+main [style*="background: rgba(0,242,254"],
+main [style*="background: rgba(245,158,11"] {
+  background: var(--bg) !important;
+  border: 0 !important;
+}
+
+/* white text written for the dark theme */
+main [style*="color:#fff"],
+main [style*="color: #fff"],
+main [style*="color:#ffffff"] {
+  color: var(--ink) !important;
+}
+
+main [style*="color:#e2e8f0"],
+main [style*="color: #e2e8f0"] {
+  color: var(--ink) !important;
+}
+
+main [style*="color:#00f2fe"],
+main [style*="color: #00f2fe"] {
+  color: var(--vessel) !important;
+}
+
+main [style*="color: #94a3b8"],
+main [style*="color:#94a3b8"] {
+  color: var(--quiet) !important;
+}
+
+/* buttons keep their own colours */
+main .btn-primary-action[style] {
+  background: var(--ink) !important;
+  color: var(--bg) !important;
+  box-shadow: none !important;
+}
+
+main #copyDonateCardBtn {
+  background: var(--gold) !important;
+  color: var(--gold-ink) !important;
+}
+
+/* the PRO lock card */
+.pro-banner-card {
+  background: var(--fill) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ------------------------------------------------------------------ duel and rating pages
+ * duel.v7.css was written on top of the earlier stylesheet; these are the few base rules
+ * from it (buttons, icons, titles) that the duel and rating screens rely on. */
+
+:where(#duelRoot) :where(button),
+:where(#ratingRoot) :where(button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: inherit;
+  touch-action: manipulation;
+}
+
+:where(#duelRoot) :where(.btn),
+:where(#ratingRoot) :where(.btn) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.12s var(--ease);
+}
+
+:where(#duelRoot) :where(.btn:active),
+:where(#ratingRoot) :where(.btn:active) { transform: scale(0.97); }
+
+:where(#duelRoot) :where(.btn-ink),
+:where(#ratingRoot) :where(.btn-ink) { background: var(--ink); color: var(--bg); }
+
+:where(#duelRoot) :where(.btn-line),
+:where(#ratingRoot) :where(.btn-line) { border: 1px solid var(--line); color: var(--ink); }
+
+:where(#duelRoot) :where(.btn + .btn),
+:where(#ratingRoot) :where(.btn + .btn) { margin-top: 8px; }
+
+:where(#duelRoot) :where(.ic),
+:where(#ratingRoot) :where(.ic) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:where(#duelRoot) :where(.btn > .ic),
+:where(#ratingRoot) :where(.btn > .ic) { margin-right: 8px; }
+
+:where(#duelRoot) :where(.page-title),
+:where(#ratingRoot) :where(.page-title) {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+:where(#duelRoot) :where(.lead),
+:where(#ratingRoot) :where(.lead) { margin: 0 0 18px; color: var(--quiet); font-size: 15px; }
+
+:where(#duelRoot) :where(.text-btn),
+:where(#ratingRoot) :where(.text-btn) {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:where(#duelRoot) :where(:focus-visible),
+:where(#ratingRoot) :where(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }

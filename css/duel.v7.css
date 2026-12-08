@@ -1,0 +1,1330 @@
+/* Anatomiya Yordamchi — live duel
+ *
+ * Same rules as the rest of the app: Telegram theme colours, serif numerals, no shadows,
+ * no blur, no gradients. Motion is transform / opacity only and switched off for reduced motion.
+ * Green and red are the atlas colours already used for muscle (wrong) and viscera (right).
+ */
+
+:root {
+  --ok: var(--viscera);
+  --bad: var(--muscle);
+  --ok-soft: rgba(42, 115, 94, 0.12);
+  --bad-soft: rgba(176, 67, 44, 0.1);
+}
+
+html[data-theme="dark"] {
+  --ok-soft: rgba(111, 198, 171, 0.16);
+  --bad-soft: rgba(236, 144, 121, 0.14);
+}
+
+#duelRoot {
+  min-height: calc(100vh - var(--tabs-h) - 60px);
+}
+
+.duel-eyebrow {
+  margin: 0 0 4px;
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.duel-h {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.duel-sub {
+  margin: 4px 0 0;
+  color: var(--quiet);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.duel-hint {
+  margin: 14px 0 0;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.duel-foot {
+  margin: 12px 0 0;
+  color: var(--quiet);
+  font-size: 14px;
+  text-align: center;
+}
+
+.duel-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 8vh;
+  text-align: center;
+}
+
+.duel-center .btn {
+  margin-top: 28px;
+  max-width: 320px;
+}
+
+/* ------------------------------------------------------------------ lobby: three rules */
+
+.duel-rules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 4px 0 18px;
+  padding: 0;
+  list-style: none;
+  border-top: 2px dashed var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.duel-rules li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 4px;
+  text-align: center;
+}
+
+.duel-rules li + li {
+  border-left: 1px solid var(--line);
+}
+
+.duel-rules b {
+  font-family: var(--serif);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
+}
+
+.duel-rules strong {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.duel-rules span {
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.duel-go {
+  min-height: 54px;
+  font-size: 17px;
+}
+
+/* ------------------------------------------------------------------ searching */
+
+.duel-ava {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.duel-radar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 160px;
+  height: 160px;
+  margin-bottom: 18px;
+}
+
+.duel-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  opacity: 0;
+  animation: duel-ring 2.4s var(--ease) infinite;
+}
+
+.duel-ring-2 {
+  animation-delay: 1.2s;
+}
+
+@keyframes duel-ring {
+  from { transform: scale(0.42); opacity: 0.5; }
+  to { transform: scale(1); opacity: 0; }
+}
+
+/* ------------------------------------------------------------------ versus + countdown */
+
+.duel-vs {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 18px 0 4px;
+}
+
+.duel-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.duel-side-opp .duel-ava {
+  background: var(--fill);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.duel-side .duel-name {
+  max-width: 100%;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.duel-side-me {
+  animation: duel-in-l 0.42s var(--ease) both;
+}
+
+.duel-side-opp {
+  animation: duel-in-r 0.42s var(--ease) both;
+}
+
+@keyframes duel-in-l {
+  from { transform: translate3d(-40px, 0, 0); opacity: 0; }
+}
+
+@keyframes duel-in-r {
+  from { transform: translate3d(40px, 0, 0); opacity: 0; }
+}
+
+.duel-count {
+  width: 84px;
+  font-family: var(--serif);
+  font-size: 72px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.duel-count.is-pop {
+  animation: duel-pop 0.5s var(--spring);
+}
+
+@keyframes duel-pop {
+  from { transform: scale(1.6); opacity: 0; }
+}
+
+/* ------------------------------------------------------------------ playing: scoreboard */
+
+.duel-board {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed var(--line);
+}
+
+.duel-player {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.duel-player .duel-name {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.duel-player-opp {
+  align-items: flex-end;
+  text-align: right;
+}
+
+/* 20 dots: two rows of ten, so both players fit on a narrow phone */
+.pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: 100px;
+}
+
+.duel-player-opp .pips {
+  justify-content: flex-end;
+}
+
+.duel-wait .pips {
+  justify-content: center;
+}
+
+.pip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line);
+  transition: background-color 0.2s linear;
+}
+
+.pip.is-ok { background: var(--ok); }
+.pip.is-bad { background: var(--bad); }
+
+.duel-score {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--serif);
+  line-height: 1;
+}
+
+.duel-score b {
+  min-width: 28px;
+  font-size: 40px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.duel-score span {
+  color: var(--quiet);
+  font-size: 28px;
+}
+
+.duel-score b.is-bump {
+  animation: duel-bump 0.36s var(--spring);
+}
+
+@keyframes duel-bump {
+  50% { transform: scale(1.3); }
+}
+
+.duel-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 14px 0 6px;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.duel-secs {
+  color: var(--ink);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.duel-timer {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fill);
+  overflow: hidden;
+}
+
+.duel-timer i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.duel-timer.is-low i {
+  background: var(--bad);
+}
+
+/* ------------------------------------------------------------------ question card */
+
+.duel-card {
+  padding-top: 18px;
+}
+
+.duel-card.is-in {
+  animation: duel-card 0.28s var(--ease);
+}
+
+@keyframes duel-card {
+  from { transform: translate3d(18px, 0, 0); opacity: 0; }
+}
+
+.duel-q {
+  margin: 0 0 16px;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.duel-opts {
+  display: grid;
+  gap: 8px;
+}
+
+.duel-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 1.3;
+  transition: transform 0.12s var(--ease), border-color 0.15s linear, background-color 0.15s linear;
+}
+
+.duel-opt:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.duel-opt:disabled {
+  cursor: default;
+}
+
+.duel-letter {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--fill);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.duel-opt.is-picked {
+  border-color: var(--ink);
+}
+
+.duel-opt.is-right {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.duel-opt.is-right .duel-letter {
+  background: var(--ok);
+  color: #fff;
+}
+
+.duel-opt.is-wrong {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+
+.duel-opt.is-wrong .duel-letter {
+  background: var(--bad);
+  color: #fff;
+}
+
+.duel-opt:disabled:not(.is-right):not(.is-wrong) {
+  opacity: 0.55;
+}
+
+.duel-expl {
+  margin: 14px 0 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--ok);
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.duel-leave {
+  display: block;
+  margin: 28px auto 0;
+  padding: 10px;
+  color: var(--quiet);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.duel-leave.is-armed {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.duel-net {
+  margin: 14px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ waiting for the opponent */
+
+.duel-big {
+  margin: 8px 0 0;
+  font-family: var(--serif);
+  line-height: 1;
+}
+
+.duel-big b {
+  font-size: 72px;
+  font-weight: 600;
+}
+
+.duel-big span {
+  color: var(--quiet);
+  font-size: 30px;
+}
+
+.duel-wait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 28px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.duel-wait .duel-name {
+  font-weight: 600;
+}
+
+.duel-wait .duel-hint {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ result */
+
+.duel-result {
+  padding: 4px 0 18px;
+}
+
+.duel-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  animation: duel-title 0.5s var(--spring) both;
+}
+
+@keyframes duel-title {
+  from { transform: translate3d(0, 14px, 0) scale(0.96); opacity: 0; }
+}
+
+.duel-result.is-win .duel-title { color: var(--ok); }
+.duel-result.is-lose .duel-title { color: var(--bad); }
+.duel-result.is-draw .duel-title { color: var(--nerve); }
+
+.duel-reason {
+  margin: 8px 0 18px;
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.duel-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.duel-table th,
+.duel-table td {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.duel-table thead th {
+  padding-top: 0;
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.duel-table tbody th {
+  max-width: 0;
+  width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  text-align: left;
+}
+
+.duel-table td {
+  width: 22%;
+  font-size: 17px;
+}
+
+.duel-table small {
+  color: var(--quiet);
+  font-weight: 400;
+}
+
+.duel-table tr.is-top th,
+.duel-table tr.is-top td {
+  font-weight: 700;
+}
+
+.duel-table tr.is-top th::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  vertical-align: 1px;
+}
+
+.duel-review {
+  margin-top: 22px;
+}
+
+.rv-head {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--quiet);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.rv-head span {
+  width: 40px;
+  text-align: center;
+}
+
+.duel-review .rv {
+  margin: 0;
+  padding: 0 12px 6px;
+  list-style: none;
+}
+
+.rv li {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.rv-n {
+  flex: none;
+  width: 24px;
+  color: var(--quiet);
+  font-family: var(--serif);
+  font-weight: 600;
+}
+
+.rv-t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rv-q {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.rv-a {
+  color: var(--ok);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mk {
+  flex: none;
+  width: 40px;
+  color: var(--quiet);
+  font-style: normal;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mk.is-ok { color: var(--ok); }
+.mk.is-bad { color: var(--bad); }
+
+.duel-notice {
+  margin-top: 12px;
+}
+
+.duel-notice .lead {
+  margin-top: 6px;
+}
+
+/* ------------------------------------------------------------------ home entry */
+
+.duel-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  transition: transform 0.12s var(--ease);
+}
+
+.duel-entry:active {
+  transform: scale(0.97);
+}
+
+.duel-entry svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+
+.duel-entry span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.duel-entry small {
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+/* ------------------------------------------------------------------ avatars (Telegram photo or letter) */
+
+.duel-ava,
+.duel-mini,
+.rt-ava {
+  overflow: hidden;
+}
+
+.ava-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.duel-mini,
+.rt-ava {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-weight: 600;
+}
+
+.duel-mini {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+
+.duel-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.duel-player-opp .duel-who {
+  justify-content: flex-end;
+}
+
+.duel-points {
+  margin: 8px 0 0;
+  color: var(--ok);
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------------ rating */
+
+.rt {
+  margin-top: 34px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.rt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.rt-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--fill);
+}
+
+.rt-tabs button {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--quiet);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rt-tabs button.is-on {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.rt-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rt-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rt-row.is-me {
+  border-radius: 10px;
+  background: var(--ok-soft);
+}
+
+.rt-rank {
+  flex: none;
+  width: 24px;
+  color: var(--quiet);
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.rt-row.is-top .rt-rank {
+  color: var(--ink);
+}
+
+.rt-row.is-top-1 .rt-rank { color: var(--nerve); }
+
+.rt-ava {
+  width: 38px;
+  height: 38px;
+  font-size: 17px;
+}
+
+.rt-row.is-top-1 .rt-ava {
+  box-shadow: 0 0 0 2px var(--nerve);
+}
+
+.rt-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rt-n {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rt-name small {
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.rt-pts {
+  flex: none;
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.rt-pts b {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rt-empty {
+  padding: 18px 4px;
+  color: var(--quiet);
+  font-size: 14px;
+  text-align: center;
+}
+
+.rt-me {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duel-ring,
+  .duel-side-me,
+  .duel-side-opp,
+  .duel-count.is-pop,
+  .duel-score b.is-bump,
+  .duel-card.is-in,
+  .duel-title {
+    animation: none;
+  }
+  .duel-ring { opacity: 0.25; transform: scale(0.8); }
+}
+
+/* ------------------------------------------------------------------ v3: Duel in the middle of the tab bar */
+
+:root {
+  --duel-a: #f26a3d;
+  --duel-b: #d92f4c;
+  --duel-glow: rgba(217, 47, 76, 0.38);
+}
+
+.tab-duel {
+  position: relative;
+  justify-content: flex-end;
+  padding-bottom: 6px;
+  color: var(--duel-b);
+}
+
+.tab-duel-disc {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  width: 54px;
+  height: 54px;
+  margin-left: -27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--duel-a), var(--duel-b));
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--bg), 0 6px 16px var(--duel-glow);
+  transition: transform 0.26s var(--spring), box-shadow 0.26s var(--ease);
+}
+
+.tab-duel .tab-duel-disc svg {
+  width: 26px;
+  height: 26px;
+  transform: none;
+}
+
+.tab-duel:active .tab-duel-disc {
+  transform: scale(0.93);
+}
+
+.tab-duel[aria-current="page"] {
+  color: var(--duel-b);
+}
+
+.tab-duel[aria-current="page"] .tab-duel-disc {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 7px var(--duel-glow), 0 8px 20px var(--duel-glow);
+}
+
+html[data-theme="dark"] .tab-duel,
+html[data-theme="dark"] .tab-duel[aria-current="page"] {
+  color: var(--duel-a);
+}
+
+/* the disc itself marks the Duel tab: the sliding bar is not needed there */
+.tabs:has(.tab-duel[aria-current="page"]) .tab-ink {
+  opacity: 0;
+}
+
+.tab-ink {
+  transition: transform 0.32s var(--ease), opacity 0.2s linear;
+}
+
+/* five tabs on a narrow phone */
+@media (max-width: 360px) {
+  .tab { font-size: 11px; }
+}
+
+/* ------------------------------------------------------------------ v3: free players' note in the lobby */
+
+.duel-tier {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--gold-line);
+  border-radius: 10px;
+  background: var(--gold-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* ------------------------------------------------------------------ v3: the rating tab */
+
+#ratingRoot .rt-head {
+  align-items: flex-end;
+  margin-bottom: 14px;
+}
+
+#ratingRoot .rt-head .page-title {
+  margin-bottom: 0;
+}
+
+#ratingRoot .rt-go {
+  margin-top: 22px;
+}
+
+/* ------------------------------------------------------------------ v4: live numbers in the lobby */
+
+.duel-live {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 22px 0 10px;
+}
+
+.dl-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 4px;
+  border-radius: 12px;
+  background: var(--fill);
+  text-align: center;
+}
+
+.dl-cell b {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dl-cell span {
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* someone of this player's tier is waiting right now */
+.dl-wait.is-hot {
+  background: linear-gradient(145deg, var(--duel-a), var(--duel-b));
+  color: #fff;
+  box-shadow: 0 6px 16px var(--duel-glow);
+  animation: dl-pulse 1.6s var(--ease) infinite;
+}
+
+.dl-wait.is-hot span {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+@keyframes dl-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+.dl-cell b.is-bump {
+  animation: dl-bump 0.4s var(--spring);
+}
+
+@keyframes dl-bump {
+  0% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+.duel-live-call {
+  margin: 0 0 4px;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.dl-wait.is-hot ~ .duel-live-call,
+.duel-live:has(.is-hot) + .duel-live-call {
+  color: var(--duel-b);
+}
+
+html[data-theme="dark"] .duel-live:has(.is-hot) + .duel-live-call {
+  color: var(--duel-a);
+}
+
+/* ------------------------------------------------------------------ v4: badge on the Duel disc */
+
+.tab-duel-badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--duel-b);
+  box-shadow: 0 0 0 2px var(--duel-b);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+  animation: dl-bump 0.4s var(--spring);
+}
+
+.tab-duel-badge[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-wait.is-hot, .dl-cell b.is-bump, .tab-duel-badge { animation: none; }
+}
+
+/* "I won't play with this one": present during the 5 s countdown, deliberately quiet */
+.duel-decline {
+  margin-top: 22px;
+  font-size: 13px;
+  opacity: .8;
+}
+
+.duel-search-note {
+  margin: 10px auto 0;
+  max-width: 300px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-2, rgba(127,127,127,.12));
+  color: var(--quiet);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ result: why it ended, complaints */
+
+.duel-why {
+  margin: -4px 0 14px;
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.duel-report {
+  margin-top: 14px;
+}
+
+.duel-report summary {
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.rp-body {
+  display: grid;
+  gap: 10px;
+  padding: 4px 0 8px;
+}
+
+.rp-hint {
+  margin: 0;
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.rp-opts {
+  display: grid;
+  gap: 6px;
+}
+
+.rp-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.rp-opt input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 2px solid var(--quiet);
+  border-radius: 50%;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.rp-opt input:checked {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 9px var(--ink);
+}
+
+.rp-opt:has(input:checked) {
+  border-color: var(--ink);
+}
+
+.rp-text {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  resize: vertical;
+}
+
+.rp-status {
+  margin: 0;
+  color: var(--bad);
+  font-size: 14px;
+}
+
+.duel-report-done {
+  margin: 14px 0 0;
+  color: var(--quiet);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ v6: three rating tabs (Bugun / Shu hafta / Umumiy) */
+
+#ratingRoot .rt-head {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+#ratingRoot .rt-tabs {
+  display: flex;
+  width: 100%;
+}
+
+#ratingRoot .rt-tabs button {
+  flex: 1;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+/* ================================================================== v7: icons and emphasis */
+
+/* the one action of the lobby wears the Duel colour, like the disc in the tab bar */
+.btn-duel {
+  background: linear-gradient(145deg, var(--duel-a), var(--duel-b));
+  color: #fff;
+  box-shadow: 0 6px 16px var(--duel-glow);
+}
+
+.duel-rules li > .ic {
+  width: 18px;
+  height: 18px;
+  margin-bottom: 5px;
+  color: var(--quiet);
+}
+
+/* live numbers: a small mark says what each number counts */
+.dl-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-style: normal;
+}
+
+.dl-ic {
+  width: 16px;
+  height: 16px;
+  color: var(--quiet);
+}
+
+.dl-cell.is-live .dl-ic {
+  color: var(--viscera);
+}
+
+.dl-wait.is-hot .dl-ic {
+  color: #fff;
+}
+
+/* rating: the first three places carry medals */
+.rt-row.is-top .rt-rank {
+  height: 24px;
+  border-radius: 50%;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.rt-row.is-top-1 .rt-rank {
+  background: var(--gold);
+  color: var(--gold-ink);
+}
+
+.rt-row.is-top-2 .rt-rank {
+  background: #c5ced8;
+  color: #1f2933;
+}
+
+.rt-row.is-top-3 .rt-rank {
+  background: #d8a377;
+  color: #2b1a0c;
+}
+
+.rt-row.is-top-1 .rt-n {
+  font-weight: 700;
+}
+
+/* five tabs with a longer last word: keep every label on one line on narrow phones */
+@media (max-width: 380px) {
+  .tab {
+    font-size: 11px;
+    letter-spacing: -0.01em;
+  }
+}
