@@ -261,12 +261,15 @@ document.addEventListener('DOMContentLoaded', () => {
     );
     const tabLabels = {
       random: tr('Bilet Olish', 'Случайный'),
-      all: tr('50 Bilet', '50 Билетов'),
+      all: tr('Biletlar', 'Билеты'),
       search: tr('Qidiruv', 'Поиск'),
+      duel: tr('Duel', 'Дуэль'),
+      rating: tr('Reyting', 'Рейтинг'),
+      settings: tr('Sozlamalar', 'Настройки'),
       contact: tr('Aloqa / Donat', 'Связь / Донат')
     };
     document.querySelectorAll('.bottom-tab').forEach(tab => {
-      const span = tab.querySelector('span');
+      const span = tab.querySelector('span:last-child');
       if (span && tabLabels[tab.dataset.view]) span.textContent = tabLabels[tab.dataset.view];
     });
     updateHeaderProBadge();
@@ -510,7 +513,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // 6. Bottom Navigation Tabs & View Switcher
   const bottomTabs = document.querySelectorAll('.bottom-tab');
   function switchView(target) {
-    if (target === 'home') target = 'random';   // duel.v8.js says "home" for the first tab
+    if (target === 'home' || target === 'random') target = 'all';   // duel.v8.js says "home" for the first tab
+    if (target === 'help') target = 'settings';
     currentTab = target;
     bottomTabs.forEach(t => {
       if (t.dataset.view === target) t.classList.add('active');
@@ -525,6 +529,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const viewRating = document.getElementById('viewRating');
     if (viewDuel) viewDuel.style.display = target === 'duel' ? 'block' : 'none';
     if (viewRating) viewRating.style.display = target === 'rating' ? 'block' : 'none';
+    const viewSettings = document.getElementById('viewSettings');
+    if (viewSettings) viewSettings.style.display = target === 'settings' ? 'block' : 'none';
+    if (target === 'settings' && window.AnatomySettings) window.AnatomySettings.enter();
     if (window.AnatomyDuel) {
       if (target === 'duel') window.AnatomyDuel.enter();
       else window.AnatomyDuel.leave();

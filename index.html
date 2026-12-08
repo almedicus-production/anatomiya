@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/style.css?v=2.2">
   <link rel="stylesheet" href="css/duel.v7.css">
   <link rel="stylesheet" href="css/theme.v1.css">
+  <link rel="stylesheet" href="css/settings.v1.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300f2fe' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'></circle><path d='m4.93 4.93 4.24 4.24M14.83 14.83l4.24 4.24M14.83 9.17l4.24-4.24M4.93 19.07l4.24-4.24'/></svg>">
 </head>
 <body>
@@ -117,6 +118,81 @@
       <div id="ratingRoot"></div>
     </section>
 
+    <!-- Sozlamalar: language, profile in the duel and rating, plan, help (js/settings.v1.js) -->
+    <section id="viewSettings" style="display:none;">
+      <h1 class="page-title" data-s="settings">Sozlamalar</h1>
+
+      <div class="set-group">
+        <h2 class="set-title" data-s="language">Til</h2>
+        <p class="set-sub" data-s="language_sub">Ilova tili va biletlar ro'yxati.</p>
+        <div class="chips lang-chips" id="setLangChips">
+          <button class="chip" type="button" data-lang="uz" aria-pressed="false">O‘zbekcha</button>
+          <button class="chip" type="button" data-lang="ru" aria-pressed="false">Русский</button>
+        </div>
+      </div>
+
+      <div class="set-group" id="profileGroup">
+        <h2 class="set-title" data-s="profile">Profil</h2>
+        <p class="set-sub" data-s="profile_sub">Duel va reytingda boshqalar sizni shunday ko'radi.</p>
+        <div class="set-preview" id="profPreview" hidden></div>
+        <div class="set-row">
+          <span class="set-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+          <label class="set-main" for="profName">
+            <small data-s="name">Ism</small>
+            <input class="set-input" id="profName" type="text" maxlength="24" autocomplete="off" autocapitalize="words"
+                   spellcheck="false" enterkeyhint="done" placeholder="Ismingiz" disabled>
+          </label>
+          <button class="set-save" id="profSave" type="button" data-s="save" hidden>Saqlash</button>
+        </div>
+        <p class="set-hint" id="profHint" role="alert" hidden></p>
+        <button class="text-btn set-reset" id="profReset" type="button" data-s="name_reset" hidden>Telegramdagi ismga qaytarish</button>
+        <label class="set-row" for="profHide">
+          <span class="set-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.5"/><path d="M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7 1.8 0 3.4-.5 4.8-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span>
+          <span class="set-main">
+            <b data-s="hide_photo">Profil rasmini ko'rsatmaslik</b>
+            <small data-s="hide_photo_sub">Rasm o'rnida ismingizning bosh harfi chiqadi.</small>
+          </span>
+          <input class="switch" id="profHide" type="checkbox" role="switch" disabled>
+        </label>
+        <p class="set-note" id="profNote" hidden></p>
+      </div>
+
+      <div class="set-group">
+        <h2 class="set-title" data-s="plan">Obuna</h2>
+        <div class="set-row">
+          <span class="set-ic set-ic-gold" id="planIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg></span>
+          <span class="set-main">
+            <b id="planName">Bepul</b>
+            <small id="planNote"></small>
+          </span>
+        </div>
+        <a class="btn btn-gold" id="planBuy" href="https://t.me/Anatomyaexam_bot?start=pro" target="_blank" rel="noopener" hidden>PRO olish</a>
+      </div>
+
+      <div class="set-group">
+        <h2 class="set-title" data-s="help">Yordam</h2>
+        <a class="set-row set-row-link" id="setContact" href="https://t.me/Almedicus" target="_blank" rel="noopener">
+          <span class="set-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span>
+          <span class="set-main">
+            <b data-s="write">Telegramda yozish</b>
+            <small><span data-s="write_sub">Savol, taklif yoki javobdagi xato:</span> <span id="setContactName">@Almedicus</span></small>
+          </span>
+          <svg class="ic set-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+        <div class="set-row">
+          <span class="set-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg></span>
+          <span class="set-main">
+            <b data-s="support">Loyihani qo'llab-quvvatlash</b>
+            <small data-s="support_sub">Istalgan summani shu kartaga o'tkazishingiz mumkin.</small>
+          </span>
+        </div>
+        <div class="card-row">
+          <span class="card-num" id="setCardNum">9860 0801 2848 3288</span>
+          <button class="copy-btn" type="button" id="setCopy"><span data-s="copy">Nusxalash</span></button>
+        </div>
+      </div>
+    </section>
+
     <!-- VIEW 4: CONTACT & DONATE -->
     <section id="viewContact" style="display:none;">
       <div style="margin-bottom:1.25rem;">
@@ -191,6 +267,10 @@
       <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h2.5a1.5 1.5 0 0 1 0 3.5c-.9 1.2-1.6 1.7-2.7 2"/><path d="M7 5H4.5a1.5 1.5 0 0 0 0 3.5c.9 1.2 1.6 1.7 2.7 2"/></svg>
       <span>Reyting</span>
     </button>
+    <button class="bottom-tab" data-view="settings">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9"/><path d="M19 7h1"/><circle cx="16" cy="7" r="2.5"/><path d="M4 17h1"/><path d="M11 17h9"/><circle cx="8" cy="17" r="2.5"/></svg>
+      <span>Sozlamalar</span>
+    </button>
   </nav>
 
   <!-- PRO MEDICAL HIGH-RES ZOOM VIEWER -->
@@ -252,6 +332,7 @@
   <script src="js/pro_users.js?v=2.5"></script>
   <script src="js/duel.v8.js"></script>
   <script src="js/icons.v1.js"></script>
+  <script src="js/settings.v1.js"></script>
   <script src="js/app.js?v=2.6"></script>
 </body>
 </html>

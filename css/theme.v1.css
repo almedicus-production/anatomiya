@@ -676,3 +676,68 @@ main #copyDonateCardBtn {
 /* the PRO star and the donate heart are filled */
 .ui-ic-star { fill: currentColor; stroke-width: 1.4; }
 #headerProBtn .ui-ic { margin-right: 0.3em; }
+
+/* ------------------------------------------------------------------ five tabs: Biletlar, Qidiruv, Duel, Reyting, Sozlamalar */
+
+.bottom-bar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+/* the language is chosen in Sozlamalar now */
+#langSwitchBtn { display: none !important; }
+
+/* Sozlamalar uses the same base buttons, icons and titles as the duel pages */
+:where(#viewSettings) :where(button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: inherit;
+}
+
+:where(#viewSettings) :where(.btn) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+:where(#viewSettings) :where(.btn-gold) { background: var(--gold); color: var(--gold-ink); }
+
+:where(#viewSettings) :where(.ic) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:where(#viewSettings) :where(.page-title) {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+:where(#viewSettings) :where(.text-btn) {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#viewSettings a.set-row { color: inherit; text-decoration: none; }
+#viewSettings [hidden] { display: none !important; }
