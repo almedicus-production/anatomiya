@@ -645,3 +645,34 @@ main #copyDonateCardBtn {
 
 /* the random-ticket button belonged to the removed "Bilet olish" tab */
 #randomizeBtn { display: none !important; }
+
+/* ------------------------------------------------------------------ line icons (js/icons.v1.js puts them in place of emoji) */
+
+.ui-ic {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 0.4em;
+  vertical-align: -0.16em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* inside flex rows the gap already spaces them */
+[style*="display:flex"] > .ui-ic:first-child,
+[style*="display: flex"] > .ui-ic:first-child,
+[style*="inline-flex"] > .ui-ic:first-child { margin-right: 0; }
+
+/* the locked ticket number: a small lock before the digits */
+.ticket-cell .ui-ic { width: 0.8em; height: 0.8em; margin-right: 0.2em; vertical-align: -0.05em; }
+
+/* section labels in the answers: icon in the muted colour */
+.question-body .ui-ic { color: var(--quiet); }
+
+/* the PRO star and the donate heart are filled */
+.ui-ic-star { fill: currentColor; stroke-width: 1.4; }
+#headerProBtn .ui-ic { margin-right: 0.3em; }
