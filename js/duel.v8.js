@@ -37,7 +37,7 @@
   var tg = (window.Telegram && window.Telegram.WebApp) || null;
   var initData = (tg && tg.initData) || '';
   var tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
-  var myName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'Siz';
+  var myName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || L('Siz', 'Вы');
   var myPhoto = tgUser.photo_url || '';
 
   var root = null;
@@ -114,6 +114,11 @@
 
   // ------------------------------------------------------------ helpers
 
+  // the MiniApp language (app.js keeps it in localStorage "anatomy_lang"); questions come from the bot in it
+  function lang() { try { return localStorage.getItem('anatomy_lang') === 'ru' ? 'ru' : 'uz'; } catch (e) { return 'uz'; } }
+  function L(uz, ru) { return lang() === 'ru' ? ru : uz; }
+  var drawnLang = '';          // the language the lobby / rating page were drawn in
+
   function esc(text) {
     return String(text == null ? '' : text)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -141,7 +146,7 @@
 
   function secs(ms) {
     var s = Math.round(ms / 100) / 10;
-    return String(s).replace('.', ',') + ' s';
+    return String(s).replace('.', ',') + L(' s', ' с');
   }
 
   function clock(ms) {
@@ -180,7 +185,7 @@
   // ------------------------------------------------------------ talking to the bot
 
   function call(action, extra) {
-    var body = { init_data: initData, action: action };
+    var body = { init_data: initData, action: action, lang: lang() };
     if (extra) Object.keys(extra).forEach(function (k) { body[k] = extra[k]; });
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = ctl ? setTimeout(function () { ctl.abort(); }, FETCH_TIMEOUT) : 0;
@@ -258,23 +263,27 @@
     meta(v);
     switch (v.status) {
       case 'unauthorized':
-        return notice('Duel Telegram ichida ishlaydi',
-          'Ilovani botdagi «Biletlarni ochish» tugmasi orqali oching: raqibingiz sizni shunda ko‘radi.');
+        return notice(L('Duel Telegram ichida ishlaydi', 'Дуэль работает внутри Telegram'),
+          L('Ilovani botdagi «Biletlarni ochish» tugmasi orqali oching: raqibingiz sizni shunda ko‘radi.',
+            'Откройте приложение кнопкой «Открыть билеты» в боте: тогда соперник вас увидит.'));
       case 'banned':
-        return notice('Duel vaqtincha yopiq',
-          'Boshqa o‘yinchining shikoyati bo‘yicha siz ' + untilText(v.until) + ' gacha duel o‘ynay olmaysiz. ' +
-          'Biletlar va qidiruv odatdagidek ishlaydi.');
+        return notice(L('Duel vaqtincha yopiq', 'Дуэль временно закрыта'),
+          L('Boshqa o‘yinchining shikoyati bo‘yicha siz ' + untilText(v.until) + ' gacha duel o‘ynay olmaysiz. ' +
+            'Biletlar va qidiruv odatdagidek ishlaydi.',
+            'По жалобе другого игрока вы не можете играть в дуэль до ' + untilText(v.until) + '. ' +
+            'Билеты и поиск работают как обычно.'));
       case 'report':
         return reportDone(v.report);
       case 'unavailable':
-        return notice('Duel hozircha yopiq', 'Savollar bazasi yuklanmadi. Birozdan keyin qayta urinib ko‘ring.');
+        return notice(L('Duel hozircha yopiq', 'Дуэль пока закрыта'),
+          L('Savollar bazasi yuklanmadi. Birozdan keyin qayta urinib ko‘ring.', 'База вопросов не загрузилась. Попробуйте чуть позже.'));
       case 'idle':
         if (stage === 'searching') { post('join'); return; }       // dropped from the queue: rejoin
         if (stage !== 'lobby' && stage !== 'result') lobby();
         return;
       case 'waiting':
         if (stage !== 'searching') backToSearch();   // back from "versus": one of the two declined
-        if (v.declined) searchNote('Raqib bu duelni rad etdi. Yangi raqib qidirilmoqda.');
+        if (v.declined) searchNote(L('Raqib bu duelni rad etdi. Yangi raqib qidirilmoqda.', 'Соперник отказался от дуэли. Ищем нового соперника.'));
         var t = q('[data-waited]');
         if (t) t.textContent = clock(v.waited_ms || 0);
         return;
@@ -325,25 +334,28 @@
   function lobby() {
     guard(false);
     shown = pendingIndex = -1;
+    drawnLang = lang();
     set(
-      '<p class="duel-eyebrow">Jonli bellashuv</p>' +
-      '<h1 class="page-title">Duel</h1>' +
+      '<p class="duel-eyebrow">' + L('Jonli bellashuv', 'Живое состязание') + '</p>' +
+      '<h1 class="page-title">' + L('Duel', 'Дуэль') + '</h1>' +
       '<p class="duel-tier" data-tier hidden></p>' +
-      '<p class="lead">Siz bilan bir vaqtda «Raqib qidirish»ni bosgan talaba raqibingiz bo‘ladi: ikkalangizga bir xil savollar.</p>' +
+      '<p class="lead">' + L('Siz bilan bir vaqtda «Raqib qidirish»ni bosgan talaba raqibingiz bo‘ladi: ikkalangizga bir xil savollar.',
+        'Соперником станет студент, нажавший «Найти соперника» одновременно с вами: вопросы у вас одинаковые.') + '</p>' +
       '<ol class="duel-rules">' +
-        '<li>' + ic('i-list') + '<b>20</b><strong>savol</strong><span data-tier-src>biletlardan</span></li>' +
-        '<li>' + ic('i-timer') + '<b>20</b><strong>soniya</strong><span>har biriga</span></li>' +
-        '<li>' + ic('i-trophy') + '<b>1</b><strong>g‘olib</strong><span>ko‘p to‘g‘ri javob</span></li>' +
+        '<li>' + ic('i-list') + '<b>20</b><strong>' + L('savol', 'вопросов') + '</strong><span data-tier-src>' + L('biletlardan', 'из билетов') + '</span></li>' +
+        '<li>' + ic('i-timer') + '<b>20</b><strong>' + L('soniya', 'секунд') + '</strong><span>' + L('har biriga', 'на каждый') + '</span></li>' +
+        '<li>' + ic('i-trophy') + '<b>1</b><strong>' + L('g‘olib', 'победитель') + '</strong><span>' + L('ko‘p to‘g‘ri javob', 'больше верных ответов') + '</span></li>' +
       '</ol>' +
       // shown at once ("–" until the first numbers arrive), so nothing below it jumps
       '<div class="duel-live" data-live>' +
-        '<div class="dl-cell" data-live-on><i class="dl-top">' + ic('i-users', 'dl-ic') + '<b data-live-n="online">–</b></i><span>onlayn</span></div>' +
-        '<div class="dl-cell dl-wait" data-live-wait><i class="dl-top">' + ic('i-hourglass', 'dl-ic') + '<b data-live-n="waiting">–</b></i><span>raqib kutmoqda</span></div>' +
-        '<div class="dl-cell"><i class="dl-top">' + ic('i-swords', 'dl-ic') + '<b data-live-n="playing">–</b></i><span>duelda</span></div>' +
+        '<div class="dl-cell" data-live-on><i class="dl-top">' + ic('i-users', 'dl-ic') + '<b data-live-n="online">–</b></i><span>' + L('onlayn', 'онлайн') + '</span></div>' +
+        '<div class="dl-cell dl-wait" data-live-wait><i class="dl-top">' + ic('i-hourglass', 'dl-ic') + '<b data-live-n="waiting">–</b></i><span>' + L('raqib kutmoqda', 'ждут соперника') + '</span></div>' +
+        '<div class="dl-cell"><i class="dl-top">' + ic('i-swords', 'dl-ic') + '<b data-live-n="playing">–</b></i><span>' + L('duelda', 'в дуэли') + '</span></div>' +
       '</div>' +
       '<p class="duel-live-call" data-live-call>&nbsp;</p>' +
-      '<button class="btn btn-duel duel-go" type="button" data-duel="join">' + ic('i-swords') + 'Raqib qidirish</button>' +
-      '<p class="duel-foot">To‘g‘ri javoblar teng bo‘lsa, tezroq yechgan yutadi. Har bir g‘alaba <b>+5 ball</b> («Reyting» bo‘limi). Do‘stingiz bilan o‘ynash uchun ikkalangiz bir paytda bosing.</p>',
+      '<button class="btn btn-duel duel-go" type="button" data-duel="join">' + ic('i-swords') + L('Raqib qidirish', 'Найти соперника') + '</button>' +
+      '<p class="duel-foot">' + L('To‘g‘ri javoblar teng bo‘lsa, tezroq yechgan yutadi. Har bir g‘alaba <b>+5 ball</b> («Reyting» bo‘limi). Do‘stingiz bilan o‘ynash uchun ikkalangiz bir paytda bosing.',
+        'При равном числе верных ответов побеждает тот, кто ответил быстрее. Каждая победа — <b>+5 баллов</b> (раздел «Рейтинг»). Чтобы сыграть с другом, нажмите кнопку одновременно.') + '</p>',
       'lobby');
     drawTier();
     drawLive();
@@ -368,17 +380,18 @@
       var call = q('[data-live-call]');
       if (live.waiting > 0) {
         call.textContent = live.waiting === 1
-          ? 'Hozir 1 kishi raqib kutyapti: bosing, duel darhol boshlanadi.'
-          : 'Hozir ' + live.waiting + ' kishi raqib kutyapti: bosing, duel darhol boshlanadi.';
+          ? L('Hozir 1 kishi raqib kutyapti: bosing, duel darhol boshlanadi.', 'Сейчас 1 человек ждёт соперника: нажмите, и дуэль сразу начнётся.')
+          : L('Hozir ' + live.waiting + ' kishi raqib kutyapti: bosing, duel darhol boshlanadi.',
+              'Сейчас соперника ждут: ' + live.waiting + '. Нажмите, и дуэль сразу начнётся.');
         call.hidden = false;
       } else {
         // an empty line keeps its height: the button under it stays where it is
-        call.textContent = live.online > 1 ? '\u00a0' : 'Hozircha boshqa hech kim onlayn emas.';   // one line: nothing below moves
+        call.textContent = live.online > 1 ? '\u00a0' : L('Hozircha boshqa hech kim onlayn emas.', 'Пока больше никого нет онлайн.');   // one line: nothing below moves
         call.hidden = false;
       }
     } else if (stage === 'searching') {
       var line = q('[data-live-line]');
-      if (line) line.textContent = 'Hozir onlayn: ' + live.online + ' · duelda: ' + live.playing;
+      if (line) line.textContent = L('Hozir onlayn: ', 'Сейчас онлайн: ') + live.online + L(' · duelda: ', ' · в дуэли: ') + live.playing;
     }
   }
 
@@ -395,7 +408,7 @@
     var n = live && stage !== 'searching' ? live.waiting : 0;
     badge.textContent = n > 9 ? '9+' : String(n);
     badge.hidden = !n;
-    tab.setAttribute('aria-label', n ? 'Duel: ' + n + ' kishi raqib kutmoqda' : 'Duel');
+    tab.setAttribute('aria-label', n ? L('Duel: ' + n + ' kishi raqib kutmoqda', 'Дуэль: соперника ждут ' + n) : L('Duel', 'Дуэль'));
   }
 
   // ------------------------------------------------------------ presence: counted as online
@@ -416,13 +429,15 @@
     var note = q('[data-tier]');
     var src = q('[data-tier-src]');
     if (isPro === false) {
-      note.innerHTML = '<b>Bepul obuna:</b> savollar faqat 1–' + freeTickets + '-biletlar ichidan chiqadi. ' +
-        'Raqibingiz ham bepul obunachi bo‘ladi.';
+      note.innerHTML = L('<b>Bepul obuna:</b> savollar faqat 1–' + freeTickets + '-biletlar ichidan chiqadi. ' +
+        'Raqibingiz ham bepul obunachi bo‘ladi.',
+        '<b>Бесплатная подписка:</b> вопросы только из билетов 1–' + freeTickets + '. ' +
+        'Соперник тоже будет с бесплатной подпиской.');
       note.hidden = false;
-      src.textContent = '1–' + freeTickets + '-biletlardan';
+      src.textContent = L('1–' + freeTickets + '-biletlardan', 'из билетов 1–' + freeTickets);
     } else {
       note.hidden = true;
-      src.textContent = isPro ? '50 biletdan' : 'biletlardan';
+      src.textContent = isPro ? L('50 biletdan', 'из 50 билетов') : L('biletlardan', 'из билетов');
     }
   }
 
@@ -431,18 +446,21 @@
   function rq(sel) { return ratingRoot.querySelector(sel); }
 
   function ratingPage() {
+    drawnLang = lang();
+    ratingRoot.setAttribute('data-lang', drawnLang);
     ratingRoot.innerHTML =
-      '<p class="duel-eyebrow">Duel natijalari</p>' +
-      '<div class="rt-head"><h1 class="page-title">Reyting</h1>' +
+      '<p class="duel-eyebrow">' + L('Duel natijalari', 'Результаты дуэлей') + '</p>' +
+      '<div class="rt-head"><h1 class="page-title">' + L('Reyting', 'Рейтинг') + '</h1>' +
         '<div class="rt-tabs" role="tablist">' +
-          '<button type="button" role="tab" data-rt="day">Bugun</button>' +
-          '<button type="button" role="tab" data-rt="week">Shu hafta</button>' +
-          '<button type="button" role="tab" data-rt="all">Umumiy</button>' +
+          '<button type="button" role="tab" data-rt="day">' + L('Bugun', 'Сегодня') + '</button>' +
+          '<button type="button" role="tab" data-rt="week">' + L('Shu hafta', 'Эта неделя') + '</button>' +
+          '<button type="button" role="tab" data-rt="all">' + L('Umumiy', 'Общий') + '</button>' +
         '</div></div>' +
-      '<ol class="rt-list" data-rt-list><li class="rt-empty">Yuklanmoqda…</li></ol>' +
+      '<ol class="rt-list" data-rt-list><li class="rt-empty">' + L('Yuklanmoqda…', 'Загрузка…') + '</li></ol>' +
       '<p class="rt-me" data-rt-me hidden></p>' +
-      '<p class="duel-foot">Har bir g‘alaba uchun <b>+5 ball</b>. Kunlik reyting har kuni 00:00 da, haftalik reyting dushanba kuni yangidan boshlanadi (Toshkent vaqti). Umumiy reytingda barcha ballar saqlanadi.</p>' +
-      '<button class="btn btn-ink rt-go" type="button" data-rt-go>' + ic('i-swords') + 'Duelga</button>';
+      '<p class="duel-foot">' + L('Har bir g‘alaba uchun <b>+5 ball</b>. Kunlik reyting har kuni 00:00 da, haftalik reyting dushanba kuni yangidan boshlanadi (Toshkent vaqti). Umumiy reytingda barcha ballar saqlanadi.',
+        'За каждую победу <b>+5 баллов</b>. Дневной рейтинг обнуляется каждый день в 00:00, недельный — в понедельник (время Ташкента). В общем рейтинге сохраняются все баллы.') + '</p>' +
+      '<button class="btn btn-ink rt-go" type="button" data-rt-go>' + ic('i-swords') + L('Duelga', 'К дуэли') + '</button>';
   }
 
   function loadRating(force) {
@@ -460,12 +478,14 @@
     }, function () {
       if (!rating && ratingRoot) {
         var list = rq('[data-rt-list]');
-        if (list) list.innerHTML = '<li class="rt-empty">Reytingni yuklab bo‘lmadi. Internetni tekshiring.</li>';
+        if (list) list.innerHTML = '<li class="rt-empty">' + L('Reytingni yuklab bo‘lmadi. Internetni tekshiring.', 'Не удалось загрузить рейтинг. Проверьте интернет.') + '</li>';
       }
     });
   }
 
-  var PERIOD_TEXT = { day: 'Bugun', week: 'Bu hafta', all: 'Hozircha' };
+  function periodText(k) {
+    return L({ day: 'Bugun', week: 'Bu hafta', all: 'Hozircha' }[k], { day: 'Сегодня', week: 'На этой неделе', all: 'Пока' }[k]);
+  }
 
   // today's board is empty (early morning, a new week): open the first board that has players
   function firstFilled() {
@@ -487,26 +507,26 @@
     }
     var list = rq('[data-rt-list]');
     var meEl = rq('[data-rt-me]');
-    if (!initData) { list.innerHTML = '<li class="rt-empty">Reyting Telegram ichida ko‘rinadi.</li>'; return; }
+    if (!initData) { list.innerHTML = '<li class="rt-empty">' + L('Reyting Telegram ichida ko‘rinadi.', 'Рейтинг виден внутри Telegram.') + '</li>'; return; }
     if (!rating) return;
     var b = rating[ratingTab] || { top: [], me: null };
     if (!b.top.length) {
-      list.innerHTML = '<li class="rt-empty">' + PERIOD_TEXT[ratingTab] +
-        ' hali hech kim yutmadi. Birinchi bo‘ling!</li>';
+      list.innerHTML = '<li class="rt-empty">' + periodText(ratingTab) +
+        L(' hali hech kim yutmadi. Birinchi bo‘ling!', ' ещё никто не побеждал. Будьте первым!') + '</li>';
     } else {
       list.innerHTML = b.top.map(function (r) {
         return '<li class="rt-row' + (r.me ? ' is-me' : '') + (r.rank <= 3 ? ' is-top is-top-' + r.rank : '') + '">' +
           '<span class="rt-rank">' + r.rank + '</span>' + ava(r.name, r.photo, 'rt-ava') +
-          '<span class="rt-name"><span class="rt-n">' + esc(r.name) + (r.me ? ' (siz)' : '') + '</span>' +
-            '<small class="rt-wins">' + r.wins + ' ta g‘alaba</small></span>' +
-          '<span class="rt-pts"><b>' + r.points + '</b> ball</span></li>';
+          '<span class="rt-name"><span class="rt-n">' + esc(r.name) + (r.me ? L(' (siz)', ' (вы)') : '') + '</span>' +
+            '<small class="rt-wins">' + r.wins + L(' ta g‘alaba', ' побед') + '</small></span>' +
+          '<span class="rt-pts"><b>' + r.points + '</b>' + L(' ball', ' балл.') + '</span></li>';
       }).join('');
     }
     if (b.me && !b.top.some(function (r) { return r.me; })) {
-      meEl.textContent = 'Siz: ' + b.me.rank + '-o‘rin · ' + b.me.points + ' ball';
+      meEl.textContent = L('Siz: ' + b.me.rank + '-o‘rin · ' + b.me.points + ' ball', 'Вы: ' + b.me.rank + '-е место · ' + b.me.points + ' балл.');
       meEl.hidden = false;
     } else if (!b.me) {
-      meEl.textContent = PERIOD_TEXT[ratingTab] + ' siz hali yutmadingiz.';
+      meEl.textContent = periodText(ratingTab) + L(' siz hali yutmadingiz.', ' вы ещё не побеждали.');
       meEl.hidden = false;
     } else {
       meEl.hidden = true;
@@ -520,13 +540,14 @@
           '<span class="duel-ring"></span><span class="duel-ring duel-ring-2"></span>' +
           ava(myName, myPhoto) +
         '</div>' +
-        '<h2 class="duel-h">Raqib qidirilmoqda</h2>' +
+        '<h2 class="duel-h">' + L('Raqib qidirilmoqda', 'Ищем соперника') + '</h2>' +
         '<p class="duel-sub" aria-live="polite"><span data-waited>0:00</span></p>' +
         '<p class="duel-search-note" data-search-note role="status" hidden></p>' +
         '<p class="duel-hint" data-live-line></p>' +
-        '<p class="duel-hint">Kimdir «Raqib qidirish»ni bosishi bilan duel boshlanadi.</p>' +
-        '<p class="duel-hint">Do‘stingizga yozish uchun chatga o‘tsangiz ham, 2 daqiqa navbatda qolasiz: qaytib kirganingizda raqib topiladi.</p>' +
-        '<button class="btn btn-line" type="button" data-duel="cancel">Bekor qilish</button>' +
+        '<p class="duel-hint">' + L('Kimdir «Raqib qidirish»ni bosishi bilan duel boshlanadi.', 'Дуэль начнётся, как только кто-то нажмёт «Найти соперника».') + '</p>' +
+        '<p class="duel-hint">' + L('Do‘stingizga yozish uchun chatga o‘tsangiz ham, 2 daqiqa navbatda qolasiz: qaytib kirganingizda raqib topiladi.',
+          'Даже если вы перейдёте в чат написать другу, вы останетесь в очереди 2 минуты: соперник найдётся, когда вернётесь.') + '</p>' +
+        '<button class="btn btn-line" type="button" data-duel="cancel">' + L('Bekor qilish', 'Отмена') + '</button>' +
       '</div>' + netBar(),
       'searching');
     drawLive();
@@ -554,14 +575,14 @@
     guard(true);
     set(
       '<div class="duel-center">' +
-        '<p class="duel-eyebrow">Raqib topildi</p>' +
+        '<p class="duel-eyebrow">' + L('Raqib topildi', 'Соперник найден') + '</p>' +
         '<div class="duel-vs">' +
           side(v.me, 'me') +
           '<b class="duel-count" data-count>5</b>' +
           side(v.opp, 'opp') +
         '</div>' +
-        '<p class="duel-hint">' + v.total + ' ta savol · har biriga 20 soniya</p>' +
-        '<button class="duel-leave duel-decline" type="button" data-duel="decline">Bu ishtirokchi bilan o‘ynamayman</button>' +
+        '<p class="duel-hint">' + L(v.total + ' ta savol · har biriga 20 soniya', v.total + ' вопросов · 20 секунд на каждый') + '</p>' +
+        '<button class="duel-leave duel-decline" type="button" data-duel="decline">' + L('Bu ishtirokchi bilan o‘ynamayman', 'Не хочу играть с этим участником') + '</button>' +
       '</div>' + netBar(),
       'versus');
     startTick();
@@ -592,7 +613,7 @@
       '<div class="duel-meta"><span data-qnum></span><span class="duel-secs" data-secs></span></div>' +
       '<div class="duel-timer" aria-hidden="true"><i data-bar></i></div>' +
       '<div class="duel-card" data-card></div>' +
-      '<button class="duel-leave" type="button" data-duel="leave">Duelni tark etish</button>' +
+      '<button class="duel-leave" type="button" data-duel="leave">' + L('Duelni tark etish', 'Покинуть дуэль') + '</button>' +
       netBar(),
       'playing');
   }
@@ -627,7 +648,7 @@
       opts += '<button class="duel-opt" type="button" data-opt="' + i + '">' +
         '<span class="duel-letter">' + LETTERS[i] + '</span><span class="duel-opt-text">' + esc(item.options[i]) + '</span></button>';
     }
-    q('[data-qnum]').textContent = 'Savol ' + (item.index + 1) + ' / ' + v.total;
+    q('[data-qnum]').textContent = L('Savol ', 'Вопрос ') + (item.index + 1) + ' / ' + v.total;
     var card = q('[data-card]');
     card.innerHTML =
       '<p class="duel-q">' + esc(item.text) + '</p>' +
@@ -669,7 +690,7 @@
       else if (i === a.chosen) btns[i].classList.add('is-wrong');
     }
     var secsEl = q('[data-secs]');
-    if (secsEl) secsEl.textContent = a.chosen == null ? 'Vaqt tugadi' : secs(a.ms);
+    if (secsEl) secsEl.textContent = a.chosen == null ? L('Vaqt tugadi', 'Время вышло') : secs(a.ms);
     var expl = q('[data-expl]');
     if (expl && a.explanation) { expl.textContent = a.explanation; expl.hidden = false; }
     buzz(a.ok ? 'ok' : 'bad');
@@ -679,14 +700,14 @@
     stopTick();
     set(
       '<div class="duel-center">' +
-        '<p class="duel-eyebrow">Siz tugatdingiz</p>' +
+        '<p class="duel-eyebrow">' + L('Siz tugatdingiz', 'Вы закончили') + '</p>' +
         '<p class="duel-big"><b>' + v.me.correct + '</b><span>/' + v.total + '</span></p>' +
-        '<p class="duel-sub">' + secs(v.me.ms) + ' sarfladingiz</p>' +
+        '<p class="duel-sub">' + L(secs(v.me.ms) + ' sarfladingiz', 'Затрачено: ' + secs(v.me.ms)) + '</p>' +
         '<div class="duel-wait">' +
           '<span class="duel-name">' + esc(v.opp.name) + '</span>' + pips(v.opp.marks, v.total, 'opp') +
           '<span class="duel-hint" data-opp-left></span>' +
         '</div>' +
-        '<p class="duel-hint">Raqib hali yechmoqda. Natija u tugatishi bilan chiqadi.</p>' +
+        '<p class="duel-hint">' + L('Raqib hali yechmoqda. Natija u tugatishi bilan chiqadi.', 'Соперник ещё отвечает. Результат появится, как только он закончит.') + '</p>' +
       '</div>' + netBar(),
       'done');
     updateDone(v);
@@ -701,33 +722,39 @@
       }
     }
     var left = q('[data-opp-left]');
-    if (left) left.textContent = (v.total - v.opp.answered) + ' ta savol qoldi';
+    if (left) left.textContent = L((v.total - v.opp.answered) + ' ta savol qoldi', 'Осталось вопросов: ' + (v.total - v.opp.answered));
   }
 
   function reasonText(v) {
     var r = v.result, me = v.me, opp = v.opp;
-    if (r.reason === 'left') return r.outcome === 'win' ? 'Raqib duelni tark etdi.' : 'Siz duelni tark etdingiz.';
+    if (r.reason === 'left') return r.outcome === 'win' ? L('Raqib duelni tark etdi.', 'Соперник покинул дуэль.') : L('Siz duelni tark etdingiz.', 'Вы покинули дуэль.');
     if (r.reason === 'afk') {
       return r.outcome === 'win'
-        ? 'Raqib 30 soniyadan ortiq javob bermadi (AFK), shuning uchun duel tugadi va g‘alaba sizga berildi.'
-        : 'Siz 30 soniyadan ortiq javob bermadingiz (ilova yopilgan yoki internet uzilgan), shuning uchun duel tugadi.';
+        ? L('Raqib 30 soniyadan ortiq javob bermadi (AFK), shuning uchun duel tugadi va g‘alaba sizga berildi.',
+            'Соперник не отвечал больше 30 секунд (AFK), поэтому дуэль завершена и победа присуждена вам.')
+        : L('Siz 30 soniyadan ortiq javob bermadingiz (ilova yopilgan yoki internet uzilgan), shuning uchun duel tugadi.',
+            'Вы не отвечали больше 30 секунд (приложение закрыто или пропал интернет), поэтому дуэль завершена.');
     }
     if (r.reason === 'correct') {
       return r.outcome === 'win'
-        ? 'Siz ' + me.correct + ' ta, raqib ' + opp.correct + ' ta to‘g‘ri javob berdi.'
-        : 'Raqib ' + opp.correct + ' ta, siz ' + me.correct + ' ta to‘g‘ri javob berdingiz.';
+        ? L('Siz ' + me.correct + ' ta, raqib ' + opp.correct + ' ta to‘g‘ri javob berdi.',
+            'Верных ответов: у вас ' + me.correct + ', у соперника ' + opp.correct + '.')
+        : L('Raqib ' + opp.correct + ' ta, siz ' + me.correct + ' ta to‘g‘ri javob berdingiz.',
+            'Верных ответов: у соперника ' + opp.correct + ', у вас ' + me.correct + '.');
     }
     if (r.reason === 'time') {
       var gap = secs(Math.abs(me.ms - opp.ms));
-      return 'To‘g‘ri javoblar teng (' + me.correct + ' ta). ' +
-        (r.outcome === 'win' ? 'Siz ' + gap + ' tezroq yechdingiz.' : 'Raqib ' + gap + ' tezroq yechdi.');
+      return L('To‘g‘ri javoblar teng (' + me.correct + ' ta). ', 'Верных ответов поровну (' + me.correct + '). ') +
+        (r.outcome === 'win' ? L('Siz ' + gap + ' tezroq yechdingiz.', 'Вы ответили быстрее на ' + gap + '.')
+                             : L('Raqib ' + gap + ' tezroq yechdi.', 'Соперник ответил быстрее на ' + gap + '.'));
     }
-    return 'To‘g‘ri javoblar ham, sarflangan vaqt ham teng.';
+    return L('To‘g‘ri javoblar ham, sarflangan vaqt ham teng.', 'Равны и верные ответы, и затраченное время.');
   }
 
   function result(v) {
     stopTick();
-    var title = { win: 'G‘alaba', lose: 'Mag‘lubiyat', draw: 'Durang' }[v.result.outcome];
+    var title = L({ win: 'G‘alaba', lose: 'Mag‘lubiyat', draw: 'Durang' }[v.result.outcome],
+                  { win: 'Победа', lose: 'Поражение', draw: 'Ничья' }[v.result.outcome]);
     buzz(v.result.outcome === 'win' ? 'ok' : v.result.outcome === 'lose' ? 'bad' : '');
     var rows = (v.review || []).map(function (r, i) {
       function mark(ok) { return ok == null ? '<i class="mk">–</i>' : ok ? '<i class="mk is-ok">✓</i>' : '<i class="mk is-bad">✕</i>'; }
@@ -737,23 +764,23 @@
     }).join('');
     set(
       '<div class="duel-result is-' + v.result.outcome + '">' +
-        '<p class="duel-eyebrow">Duel tugadi</p>' +
+        '<p class="duel-eyebrow">' + L('Duel tugadi', 'Дуэль окончена') + '</p>' +
         '<h1 class="duel-title">' + title + '</h1>' +
         '<p class="duel-reason">' + esc(reasonText(v)) + '</p>' +
         slowNote(v) +
-        (v.result.outcome === 'win' ? '<p class="duel-points">+5 ball reytingga qo‘shildi</p>' : '') +
+        (v.result.outcome === 'win' ? '<p class="duel-points">' + L('+5 ball reytingga qo‘shildi', '+5 баллов добавлено в рейтинг') + '</p>' : '') +
         '<table class="duel-table">' +
-          '<thead><tr><th></th><th>To‘g‘ri</th><th>Vaqt</th></tr></thead>' +
+          '<thead><tr><th></th><th>' + L('To‘g‘ri', 'Верно') + '</th><th>' + L('Vaqt', 'Время') + '</th></tr></thead>' +
           '<tbody>' +
-            '<tr' + (v.result.outcome === 'win' ? ' class="is-top"' : '') + '><th>' + esc(v.me.name) + ' <small>(siz)</small></th><td>' + v.me.correct + '/' + v.total + '</td><td>' + secs(v.me.ms) + '</td></tr>' +
-            '<tr' + (v.result.outcome === 'lose' ? ' class="is-top"' : '') + '><th>' + esc(v.opp.name) + (v.opp.gone === 'afk' ? ' <small>(AFK)</small>' : v.opp.left ? ' <small>(chiqib ketdi)</small>' : '') + '</th><td>' + v.opp.correct + '/' + v.total + '</td><td>' + secs(v.opp.ms) + '</td></tr>' +
+            '<tr' + (v.result.outcome === 'win' ? ' class="is-top"' : '') + '><th>' + esc(v.me.name) + ' <small>' + L('(siz)', '(вы)') + '</small></th><td>' + v.me.correct + '/' + v.total + '</td><td>' + secs(v.me.ms) + '</td></tr>' +
+            '<tr' + (v.result.outcome === 'lose' ? ' class="is-top"' : '') + '><th>' + esc(v.opp.name) + (v.opp.gone === 'afk' ? ' <small>(AFK)</small>' : v.opp.left ? ' <small>' + L('(chiqib ketdi)', '(вышел)') + '</small>' : '') + '</th><td>' + v.opp.correct + '/' + v.total + '</td><td>' + secs(v.opp.ms) + '</td></tr>' +
           '</tbody>' +
         '</table>' +
       '</div>' +
-      '<button class="btn btn-ink" type="button" data-duel="join">Yana duel</button>' +
-      '<button class="btn btn-line" type="button" data-duel="rating">Reytingni ko‘rish</button>' +
-      (rows ? '<details class="fold duel-review"><summary>Savollar va to‘g‘ri javoblar</summary>' +
-        '<div class="rv-head"><span>Siz</span><span>Raqib</span></div><ol class="rv">' + rows + '</ol></details>' : '') +
+      '<button class="btn btn-ink" type="button" data-duel="join">' + L('Yana duel', 'Ещё дуэль') + '</button>' +
+      '<button class="btn btn-line" type="button" data-duel="rating">' + L('Reytingni ko‘rish', 'Смотреть рейтинг') + '</button>' +
+      (rows ? '<details class="fold duel-review"><summary>' + L('Savollar va to‘g‘ri javoblar', 'Вопросы и верные ответы') + '</summary>' +
+        '<div class="rv-head"><span>' + L('Siz', 'Вы') + '</span><span>' + L('Raqib', 'Соперник') + '</span></div><ol class="rv">' + rows + '</ol></details>' : '') +
       reportBlock(v),
       'result');
   }
@@ -762,34 +789,36 @@
   function slowNote(v) {
     var notes = [];
     if (v.opp.timeouts >= 3 && v.result.reason !== 'afk') {
-      notes.push('Raqib ' + v.opp.timeouts + ' ta savolga vaqt tugaguncha javob bermadi: har biri xato hisoblandi.');
+      notes.push(L('Raqib ' + v.opp.timeouts + ' ta savolga vaqt tugaguncha javob bermadi: har biri xato hisoblandi.',
+        'Соперник не успел ответить на ' + v.opp.timeouts + ' вопр.: каждый засчитан как ошибка.'));
     }
     if (v.me.timeouts >= 3 && !(v.result.reason === 'afk' && v.result.outcome === 'lose')) {
-      notes.push('Siz ' + v.me.timeouts + ' ta savolga vaqt tugaguncha javob bermadingiz.');
+      notes.push(L('Siz ' + v.me.timeouts + ' ta savolga vaqt tugaguncha javob bermadingiz.', 'Вы не успели ответить на ' + v.me.timeouts + ' вопр.'));
     }
     return notes.length ? '<p class="duel-why">' + esc(notes.join(' ')) + '</p>' : '';
   }
 
   var REPORT_REASONS = [
-    ['afk', 'O‘yin paytida javob bermay qoldi (AFK)'],
-    ['slow', 'Ataylab vaqtni cho‘zdi'],
-    ['name', 'Haqoratli ism yoki rasm'],
-    ['cheat', 'Nohalol o‘ynadi'],
-    ['other', 'Boshqa sabab']
+    ['afk', 'O‘yin paytida javob bermay qoldi (AFK)', 'Перестал отвечать во время игры (AFK)'],
+    ['slow', 'Ataylab vaqtni cho‘zdi', 'Нарочно тянул время'],
+    ['name', 'Haqoratli ism yoki rasm', 'Оскорбительное имя или фото'],
+    ['cheat', 'Nohalol o‘ynadi', 'Играл нечестно'],
+    ['other', 'Boshqa sabab', 'Другая причина']
   ];
 
   function reportBlock(v) {
-    if (v.reported) return '<p class="duel-report-done">Shikoyatingiz adminga yuborilgan.</p>';
+    if (v.reported) return '<p class="duel-report-done">' + L('Shikoyatingiz adminga yuborilgan.', 'Ваша жалоба отправлена администратору.') + '</p>';
     var opts = REPORT_REASONS.map(function (r, i) {
-      return '<label class="rp-opt"><input type="radio" name="rp" value="' + r[0] + '"' + (i === 0 ? ' checked' : '') + '><span>' + r[1] + '</span></label>';
+      return '<label class="rp-opt"><input type="radio" name="rp" value="' + r[0] + '"' + (i === 0 ? ' checked' : '') + '><span>' + L(r[1], r[2]) + '</span></label>';
     }).join('');
     return '<details class="fold duel-report" data-report>' +
-      '<summary>Raqib ustidan shikoyat qilish</summary>' +
+      '<summary>' + L('Raqib ustidan shikoyat qilish', 'Пожаловаться на соперника') + '</summary>' +
       '<div class="rp-body">' +
-        '<p class="rp-hint">Shikoyat adminga boradi. Admin duel natijasini ko‘rib, kerak bo‘lsa o‘yinchini dueldan vaqtincha chetlatadi.</p>' +
+        '<p class="rp-hint">' + L('Shikoyat adminga boradi. Admin duel natijasini ko‘rib, kerak bo‘lsa o‘yinchini dueldan vaqtincha chetlatadi.',
+          'Жалоба уйдёт администратору. Он посмотрит результат и при необходимости временно отстранит игрока от дуэлей.') + '</p>' +
         '<div class="rp-opts">' + opts + '</div>' +
-        '<textarea class="rp-text" data-report-text maxlength="300" rows="2" placeholder="Izoh (ixtiyoriy)"></textarea>' +
-        '<button class="btn btn-line" type="button" data-duel="report">Shikoyatni yuborish</button>' +
+        '<textarea class="rp-text" data-report-text maxlength="300" rows="2" placeholder="' + L('Izoh (ixtiyoriy)', 'Комментарий (необязательно)') + '"></textarea>' +
+        '<button class="btn btn-line" type="button" data-duel="report">' + L('Shikoyatni yuborish', 'Отправить жалобу') + '</button>' +
         '<p class="rp-status" data-report-status role="status" hidden></p>' +
       '</div>' +
     '</details>';
@@ -801,18 +830,18 @@
     if (!box || !status) return;
     var btn = box.querySelector('[data-duel="report"]');
     if (answer === 'ok' || answer === 'already') {
-      box.outerHTML = '<p class="duel-report-done">Rahmat, shikoyatingiz adminga yuborildi.</p>';
+      box.outerHTML = '<p class="duel-report-done">' + L('Rahmat, shikoyatingiz adminga yuborildi.', 'Спасибо, жалоба отправлена администратору.') + '</p>';
       return;
     }
     status.textContent = answer === 'no_match'
-      ? 'Bu duel natijasi endi saqlanmagan, shikoyat yuborib bo‘lmadi.'
-      : 'Yuborib bo‘lmadi, qayta urinib ko‘ring.';
+      ? L('Bu duel natijasi endi saqlanmagan, shikoyat yuborib bo‘lmadi.', 'Результат этой дуэли уже не хранится, жалобу отправить нельзя.')
+      : L('Yuborib bo‘lmadi, qayta urinib ko‘ring.', 'Не удалось отправить, попробуйте ещё раз.');
     status.hidden = false;
     if (btn) btn.disabled = false;
   }
 
   function untilText(ts) {
-    if (!ts) return 'bir muddat';
+    if (!ts) return L('bir muddat', 'некоторого времени');
     var d = new Date(ts * 1000);
     function two(n) { return (n < 10 ? '0' : '') + n; }
     return two(d.getDate()) + '.' + two(d.getMonth() + 1) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
@@ -821,13 +850,13 @@
   function notice(title, text) {
     clearTimeout(pollTimer);
     stopTick();
-    set('<h1 class="page-title">Duel</h1><div class="duel-notice"><h2 class="duel-h">' + esc(title) + '</h2>' +
+    set('<h1 class="page-title">' + L('Duel', 'Дуэль') + '</h1><div class="duel-notice"><h2 class="duel-h">' + esc(title) + '</h2>' +
       '<p class="lead">' + esc(text) + '</p></div>' +
-      '<button class="btn btn-line" type="button" data-duel="home">Biletlarga qaytish</button>', 'notice');
+      '<button class="btn btn-line" type="button" data-duel="home">' + L('Biletlarga qaytish', 'Вернуться к билетам') + '</button>', 'notice');
   }
 
   function netBar() {
-    return '<p class="duel-net" role="status"' + (offline ? '' : ' hidden') + '>Aloqa uzildi, qayta ulanmoqda…</p>';
+    return '<p class="duel-net" role="status"' + (offline ? '' : ' hidden') + '>' + L('Aloqa uzildi, qayta ulanmoqda…', 'Связь потеряна, переподключаемся…') + '</p>';
   }
 
   // ------------------------------------------------------------ the 4 Hz tick: countdown and seconds
@@ -890,7 +919,7 @@
     } else if (what === 'decline') {
       if (stage !== 'versus') return;
       backToSearch();
-      searchNote('Boshqa raqib qidirilmoqda. Bu safar u bilan juftlanmaysiz.');
+      searchNote(L('Boshqa raqib qidirilmoqda. Bu safar u bilan juftlanmaysiz.', 'Ищем другого соперника. С этим игроком вас больше не сведут.'));
       post('decline');
     } else if (what === 'report') {
       var picked = root.querySelector('input[name="rp"]:checked');
@@ -905,11 +934,11 @@
       goTab('home');
     } else if (what === 'leave') {
       if (!leaveArmed) {                 // ask twice instead of a blocking dialog
-        btn.textContent = 'Rostdan chiqasizmi? Yana bir bor bosing';
+        btn.textContent = L('Rostdan chiqasizmi? Yana bir bor bosing', 'Точно выйти? Нажмите ещё раз');
         btn.classList.add('is-armed');
         leaveArmed = setTimeout(function () {
           leaveArmed = 0;
-          btn.textContent = 'Duelni tark etish';
+          btn.textContent = L('Duelni tark etish', 'Покинуть дуэль');
           btn.classList.remove('is-armed');
         }, 3000);
         return;
@@ -942,6 +971,8 @@
       ratingRoot.addEventListener('click', onRatingClick);
       ratingPage();
       if (rating && !ratingPicked) ratingTab = firstFilled();   // the stored rating, shown at once
+    } else if (ratingRoot.getAttribute('data-lang') !== lang()) {
+      ratingPage();                      // the language was switched in Settings
     }
     drawRating();
     loadRating(true);
@@ -953,7 +984,7 @@
       root = document.getElementById('duelRoot');
       root.addEventListener('click', onClick);
     }
-    if (!stage) lobby();
+    if (!stage || (stage === 'lobby' && drawnLang !== lang())) lobby();
     presence();                          // fresh numbers at once, then every 5 s on the lobby
     // a game may already be running (the app was reopened): ask the bot where we are;
     // the reply also says whether this player is PRO (for the "tickets 1-7" note)
