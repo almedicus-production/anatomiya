@@ -173,6 +173,12 @@ document.addEventListener('DOMContentLoaded', () => {
       localStorage.setItem('anatomy_pro_unlocked', 'true');
       return true;
     }
+    // the bot opens the app with ?pro=<telegram id> for a PRO user; it counts only for that same user
+    const proHint = urlParams.get('pro');
+    const tgSelf = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+    if (proHint && tgSelf && proHint === String(tgSelf)) {
+      return true;
+    }
 
     // 2. Check localStorage
     if (localStorage.getItem('anatomy_pro_unlocked') === 'true') {
@@ -828,8 +834,13 @@ document.addEventListener('DOMContentLoaded', () => {
   renderAllTicketsGrid();
 
   // Sync free_mode and user PRO status live from backend
+  // POST with Telegram's signed init_data: the bot checks it and answers with this user's real PRO status
   const tgUid = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || 0;
-  fetch(`https://anatomiya-bot.onrender.com/api/config?uid=${tgUid}`)
+  fetch('https://anatomiya-bot.onrender.com/api/config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ init_data: window.Telegram?.WebApp?.initData || '' })
+  })
     .then(r => r.ok ? r.json() : null)
     .then(cfg => {
       if (!cfg) return;
