@@ -241,7 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
         switchView('contact');
       };
     } else {
-      btn.textContent = tr("⭐ PRO (19 990 so'm)", '⭐ PRO (19 990 сум)');
+      btn.textContent = tr("⭐ PRO (10 000 so'm)", '⭐ PRO (10 000 сум)');
     }
   };
   updateHeaderProBadge();
@@ -344,7 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
               9860 0801 2848 3288
             </div>
             <div style="color: var(--accent-amber); font-weight: 800; font-size: 1rem;">
-              💰 ${tr("Narxi: 19 990 so'm (1 martalik to'lov)", 'Стоимость: 19 990 сум (единоразово)')}
+              💰 ${tr("Narxi: 10 000 so'm (1 martalik to'lov)", 'Стоимость: 10 000 сум (единоразово)')}
             </div>
             <p style="color: #94a3b8; font-size: 0.82rem; margin-top: 0.65rem; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 0.55rem; line-height: 1.5;">
               ❤️ ${tr("Ushbu summa loyihani qo'llab-quvvatlashga va yanada rivojlantirishga qo'shilgan beminnat hissangizdir.", 'Эта сумма направляется на поддержку и развитие учебного проекта.')}
@@ -476,7 +476,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 🔒 Ushbu savolning to'liq javobi va darslik rasmi ${m.ticket}-biletda bo'lib, PRO obuna orqali ochiladi.
               </p>
               <a href="https://t.me/Anatomyaexam_bot?start=pro" target="_blank" class="btn-primary-action" style="text-decoration:none; display:inline-flex; align-items:center; gap:0.4rem; font-size:0.88rem; padding:0.5rem 1rem;">
-                ⭐ PRO Obuna Olish (19 990 so'm)
+                ⭐ PRO Obuna Olish (10 000 so'm)
               </a>
             </div>
           </div>
